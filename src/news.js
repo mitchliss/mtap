@@ -272,6 +272,19 @@ export const NEWS = [
     diff: 2,
     fact: 'Ras Tanura on the Persian Gulf is home to one of the largest oil refining and export complexes in the world; in late November 2026 satellite imagery showed smoke over the site after the Houthis claimed a strike and Saudi forces reported intercepting drones.',
   },
+  {
+    pn: 132,
+    slot: 2,
+    name: 'Gulf of Oman, off Iran\'s Makran coast',
+    prompt: 'US forces disable another vessel trying to run the blockade of Iranian ports',
+    lat: 25.1,
+    lng: 59.5,
+    country: null,
+    offshore: true,
+    continent: 'Asia',
+    diff: 2,
+    fact: 'The Gulf of Oman is the sea lane linking the Strait of Hormuz to the Arabian Sea; in late November 2026 the US military said it had disabled at least its 15th commercial vessel attempting to breach the naval blockade of Iranian ports there.',
+  },
 ];
 
 export function newsRollFor(pn) {
