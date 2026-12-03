@@ -285,6 +285,19 @@ export const NEWS = [
     diff: 2,
     fact: 'The Gulf of Oman is the sea lane linking the Strait of Hormuz to the Arabian Sea; in late November 2026 the US military said it had disabled at least its 15th commercial vessel attempting to breach the naval blockade of Iranian ports there.',
   },
+  {
+    pn: 136,
+    slot: 2,
+    name: 'Hormuz shipping lane, off Iran\'s Qeshm Island',
+    prompt: 'Two oil tankers reported ablaze in a narrow Gulf shipping lane',
+    lat: 26.57,
+    lng: 56.25,
+    country: null,
+    offshore: true,
+    continent: 'Asia',
+    diff: 2,
+    fact: "The Strait of Hormuz, only about 33 km wide at its narrowest, carries roughly a fifth of the world's oil; on 2 December 2026 Iran's Revolutionary Guard Navy claimed two tankers had struck mines there, a claim not independently confirmed.",
+  },
 ];
 
 export function newsRollFor(pn) {
