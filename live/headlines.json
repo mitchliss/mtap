@@ -1,6 +1,17 @@
 {
-  "updated": "2026-12-03T00:30:00Z",
+  "updated": "2026-12-04T10:15:00Z",
   "pins": [
+    {
+      "id": "hormuz-mines-2026-12-03",
+      "lat": 26.45,
+      "lng": 56.4,
+      "place": "Strait of Hormuz",
+      "title": "IRGC Navy claims more tankers hit mines in Hormuz; Trump says no deal needed",
+      "summary": "Iran's Revolutionary Guard Navy said several more oil tankers caught fire after hitting naval mines, claims that are unverified. Trump said Washington no longer needs an agreement with Tehran.",
+      "kind": "military",
+      "time": "2026-12-03T12:00:00Z",
+      "source": "https://www.cbsnews.com/live-updates/iran-war-trump-no-need-peace-deal-strait-of-hormuz-attacks-continue/"
+    },
     {
       "id": "hormuz-tankers-2026-12-02",
       "lat": 26.57,
@@ -11,28 +22,6 @@
       "kind": "military",
       "time": "2026-12-02T12:00:00Z",
       "source": "https://abcnews.com/International/live-updates/iran-live-updates-tehran-strait-hormuz-safe-demands/?id=138369648"
-    },
-    {
-      "id": "riyadh-cruise-2026-12-01",
-      "lat": 24.71,
-      "lng": 46.68,
-      "place": "Riyadh, Saudi Arabia",
-      "title": "Saudi-led coalition says it intercepted two Houthi cruise missiles aimed at Riyadh",
-      "summary": "The coalition said air defences destroyed two cruise missiles launched by the Houthis toward the Riyadh region, as Saudi-Houthi fighting escalates.",
-      "kind": "military",
-      "time": "2026-12-01T06:00:00Z",
-      "source": "https://www.cnbc.com/2026/12/01/iran-trump-war-hormuz-oil-.html"
-    },
-    {
-      "id": "khamis-mushait-2026-11-30",
-      "lat": 18.3,
-      "lng": 42.73,
-      "place": "Khamis Mushait, Saudi Arabia",
-      "title": "Houthi drone attack reported to spark fire at Saudi gas plant",
-      "summary": "A coalition spokesman said the fire at the civilian gas plant was limited and operations were not affected. The Houthis claimed the attack as retaliation.",
-      "kind": "military",
-      "time": "2026-11-30T12:00:00Z",
-      "source": "https://www.arabnews.jp/en/saudi-arabia/houthi-drone-attack-sparks-fire-at-saudi-gas-plant-3001693"
     }
   ]
 }
