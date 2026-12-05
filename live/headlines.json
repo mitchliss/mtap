@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-04T10:15:00Z",
+  "updated": "2026-12-05T10:10:00Z",
   "pins": [
+    {
+      "id": "hormuz-f16-2026-12-04",
+      "lat": 26.35,
+      "lng": 56.55,
+      "place": "Strait of Hormuz, off Oman",
+      "title": "US F-16 goes down near Hormuz; pilot reported rescued by unmanned boat",
+      "summary": "CENTCOM confirmed a rescue near the Omani coast after an F-16 went down. Officials reportedly differ on whether an Iranian missile hit it; Iran claims friendly fire.",
+      "kind": "military",
+      "time": "2026-12-04T12:00:00Z",
+      "source": "https://abcnews.com/International/live-updates/iran-live-updates-centcom-claims-strike-iranian-minelaying/?id=138525913"
+    },
+    {
+      "id": "hormuz-3tankers-2026-12-04",
+      "lat": 26.5,
+      "lng": 56.3,
+      "place": "Strait of Hormuz",
+      "title": "Iran's navy says three more tankers hit mines in Hormuz; claim unconfirmed",
+      "summary": "Iranian state-linked reports say three oil tankers suffered explosions and fires overnight after striking naval mines. The claim has not been independently confirmed.",
+      "kind": "military",
+      "time": "2026-12-04T06:00:00Z",
+      "source": "https://www.khaleejtimes.com/world/mena/us-israel-iran-saudi-arabia-yemen-war-live-updates-december-4-2026"
+    },
     {
       "id": "hormuz-mines-2026-12-03",
       "lat": 26.45,
