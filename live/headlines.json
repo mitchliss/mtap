@@ -1,6 +1,39 @@
 {
-  "updated": "2026-12-05T10:10:00Z",
+  "updated": "2026-12-06T10:04:36Z",
   "pins": [
+    {
+      "id": "hormuz-5tankers-2026-12-05",
+      "lat": 26.5,
+      "lng": 56.35,
+      "place": "Strait of Hormuz",
+      "title": "IRGC says five tankers hit by explosions in Hormuz; claim unconfirmed",
+      "summary": "Iran's Revolutionary Guards said five crude tankers with tracking switched off caught fire in the strait. The claim has not been independently confirmed.",
+      "kind": "military",
+      "time": "2026-12-05T12:00:00Z",
+      "source": "https://gulfnews.com/world/mena/irans-guards-say-five-tankers-catch-fire-in-hormuz-strait-1.500772686"
+    },
+    {
+      "id": "farasan-houthi-2026-12-05",
+      "lat": 16.7,
+      "lng": 42.12,
+      "place": "Farasan port, Saudi Arabia",
+      "title": "Houthis reportedly hit Saudi Red Sea port of Farasan with ballistic missile",
+      "summary": "The Saudi-led coalition said a pier was hit with limited damage and no casualties, and that the attack will be met with a response.",
+      "kind": "military",
+      "time": "2026-12-05T12:00:00Z",
+      "source": "https://www.newarab.com/news/hormuz-hostilities-continue-houthis-attack-saudi-red-sea-port"
+    },
+    {
+      "id": "kaniv-hpp-2026-12-05",
+      "lat": 49.75,
+      "lng": 31.47,
+      "place": "Kaniv, Cherkasy region, Ukraine",
+      "title": "Russian missile and drone barrage reportedly targets Kaniv hydro plant",
+      "summary": "Ukraine's prime minister said Kaniv Hydroelectric Power Plant was a main target of an overnight attack that hit 13 regions.",
+      "kind": "conflict",
+      "time": "2026-12-05T12:00:00Z",
+      "source": "https://www.ukrinform.net/rubric-ato/4192040-russian-attacks-hit-13-regions-of-ukraine-overnight-pm-koretsky.html"
+    },
     {
       "id": "hormuz-f16-2026-12-04",
       "lat": 26.35,
@@ -33,17 +66,6 @@
       "kind": "military",
       "time": "2026-12-03T12:00:00Z",
       "source": "https://www.cbsnews.com/live-updates/iran-war-trump-no-need-peace-deal-strait-of-hormuz-attacks-continue/"
-    },
-    {
-      "id": "hormuz-tankers-2026-12-02",
-      "lat": 26.57,
-      "lng": 56.25,
-      "place": "Strait of Hormuz",
-      "title": "IRGC Navy claims two oil tankers hit mines in Strait of Hormuz",
-      "summary": "Iran's Revolutionary Guard Navy said two tankers caught fire after striking naval mines in the strait. The claim comes from the Iranian side and is not independently confirmed.",
-      "kind": "military",
-      "time": "2026-12-02T12:00:00Z",
-      "source": "https://abcnews.com/International/live-updates/iran-live-updates-tehran-strait-hormuz-safe-demands/?id=138369648"
     }
   ]
 }
