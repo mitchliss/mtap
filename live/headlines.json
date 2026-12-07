@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T10:04:36Z",
+  "updated": "2026-12-07T10:04:44Z",
   "pins": [
     {
       "id": "hormuz-5tankers-2026-12-05",
@@ -7,10 +7,10 @@
       "lng": 56.35,
       "place": "Strait of Hormuz",
       "title": "IRGC says five tankers hit by explosions in Hormuz; claim unconfirmed",
-      "summary": "Iran's Revolutionary Guards said five crude tankers with tracking switched off caught fire in the strait. The claim has not been independently confirmed.",
+      "summary": "Iran's Revolutionary Guards said five tankers caught fire after allegedly breaking its blockade; UKMTO separately reported three ships struck near the UAE. Links between the incidents are unclear.",
       "kind": "military",
       "time": "2026-12-05T12:00:00Z",
-      "source": "https://gulfnews.com/world/mena/irans-guards-say-five-tankers-catch-fire-in-hormuz-strait-1.500772686"
+      "source": "https://sundayguardianlive.com/world/us-israel-iran-war-latest-live-updates-iran-claims-five-oil-tankers-caught-fire-in-strait-of-hormuz-after-allegedly-violating-blockade-ukmto-reports-three-ships-struck-332110/amp/"
     },
     {
       "id": "farasan-houthi-2026-12-05",
@@ -39,33 +39,11 @@
       "lat": 26.35,
       "lng": 56.55,
       "place": "Strait of Hormuz, off Oman",
-      "title": "US F-16 goes down near Hormuz; pilot reported rescued by unmanned boat",
-      "summary": "CENTCOM confirmed a rescue near the Omani coast after an F-16 went down. Officials reportedly differ on whether an Iranian missile hit it; Iran claims friendly fire.",
+      "title": "US says F-16 downed near Hormuz was hit by another US aircraft",
+      "summary": "The US military said the F-16 that went down near the Omani coast on Friday was accidentally targeted by another US aircraft. The pilot was reported rescued.",
       "kind": "military",
       "time": "2026-12-04T12:00:00Z",
-      "source": "https://abcnews.com/International/live-updates/iran-live-updates-centcom-claims-strike-iranian-minelaying/?id=138525913"
-    },
-    {
-      "id": "hormuz-3tankers-2026-12-04",
-      "lat": 26.5,
-      "lng": 56.3,
-      "place": "Strait of Hormuz",
-      "title": "Iran's navy says three more tankers hit mines in Hormuz; claim unconfirmed",
-      "summary": "Iranian state-linked reports say three oil tankers suffered explosions and fires overnight after striking naval mines. The claim has not been independently confirmed.",
-      "kind": "military",
-      "time": "2026-12-04T06:00:00Z",
-      "source": "https://www.khaleejtimes.com/world/mena/us-israel-iran-saudi-arabia-yemen-war-live-updates-december-4-2026"
-    },
-    {
-      "id": "hormuz-mines-2026-12-03",
-      "lat": 26.45,
-      "lng": 56.4,
-      "place": "Strait of Hormuz",
-      "title": "IRGC Navy claims more tankers hit mines in Hormuz; Trump says no deal needed",
-      "summary": "Iran's Revolutionary Guard Navy said several more oil tankers caught fire after hitting naval mines, claims that are unverified. Trump said Washington no longer needs an agreement with Tehran.",
-      "kind": "military",
-      "time": "2026-12-03T12:00:00Z",
-      "source": "https://www.cbsnews.com/live-updates/iran-war-trump-no-need-peace-deal-strait-of-hormuz-attacks-continue/"
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/7/iran-war-live-us-says-f-16-downed-near-hormuz-hit-by-another-us-aircraft"
     }
   ]
 }
