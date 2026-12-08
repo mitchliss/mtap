@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-07T10:04:44Z",
+  "updated": "2026-12-08T10:10:00Z",
   "pins": [
+    {
+      "id": "khasab-lng-2026-12-08",
+      "lat": 26.3,
+      "lng": 56.5,
+      "place": "Off Khasab, Oman (Strait of Hormuz)",
+      "title": "LNG tanker reportedly hit by projectile and on fire leaving Hormuz",
+      "summary": "UKMTO said the tanker was struck about nine nautical miles northeast of Khasab and caught fire. Reports described it as Qatari; officials had not confirmed that.",
+      "kind": "military",
+      "time": "2026-12-08T00:00:00Z",
+      "source": "https://thursdaytimes.com/2026/12/08/news/international/lng-tanker-fire-projectile-strike-strait-of-hormuz/"
+    },
+    {
+      "id": "riyadh-missile-2026-12-07",
+      "lat": 24.71,
+      "lng": 46.68,
+      "place": "Riyadh, Saudi Arabia",
+      "title": "Saudi-led coalition says it intercepted Houthi ballistic missile aimed at Riyadh",
+      "summary": "The coalition said air defenses destroyed a ballistic missile launched by the Houthis toward the Riyadh area on Monday night.",
+      "kind": "military",
+      "time": "2026-12-07T21:00:00Z",
+      "source": "https://gulfnews.com/world/americas/middle-east-conflict-saudi-arabia-intercepts-missile-targeting-riyadh-as-us-officials-deny-imminent-iran-strike-plans-1.500774893"
+    },
     {
       "id": "hormuz-5tankers-2026-12-05",
       "lat": 26.5,
@@ -33,17 +55,6 @@
       "kind": "conflict",
       "time": "2026-12-05T12:00:00Z",
       "source": "https://www.ukrinform.net/rubric-ato/4192040-russian-attacks-hit-13-regions-of-ukraine-overnight-pm-koretsky.html"
-    },
-    {
-      "id": "hormuz-f16-2026-12-04",
-      "lat": 26.35,
-      "lng": 56.55,
-      "place": "Strait of Hormuz, off Oman",
-      "title": "US says F-16 downed near Hormuz was hit by another US aircraft",
-      "summary": "The US military said the F-16 that went down near the Omani coast on Friday was accidentally targeted by another US aircraft. The pilot was reported rescued.",
-      "kind": "military",
-      "time": "2026-12-04T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/7/iran-war-live-us-says-f-16-downed-near-hormuz-hit-by-another-us-aircraft"
     }
   ]
 }
