@@ -1,6 +1,17 @@
 {
-  "updated": "2026-12-09T10:15:00Z",
+  "updated": "2026-12-10T10:04:48Z",
   "pins": [
+    {
+      "id": "taiz-strikes-2026-12-09",
+      "lat": 13.58,
+      "lng": 44.02,
+      "place": "Taiz, Yemen",
+      "title": "Yemeni government reports 13 air strikes on Houthi positions near Taiz",
+      "summary": "Yemeni government forces said they struck Houthi positions and gatherings in Taiz governorate on Wednesday, as the Saudi-led coalition escalated after the Riyadh tower strike.",
+      "kind": "military",
+      "time": "2026-12-09T08:00:00Z",
+      "source": "https://aljazeera.com/news/2026/12/9/saudi-led-coalition-yemeni-government-attack-houthis-after-riyadh-strike"
+    },
     {
       "id": "riyadh-kingdom-tower-2026-12-09",
       "lat": 24.71,
@@ -44,17 +55,6 @@
       "kind": "military",
       "time": "2026-12-07T21:00:00Z",
       "source": "https://gulfnews.com/world/americas/middle-east-conflict-saudi-arabia-intercepts-missile-targeting-riyadh-as-us-officials-deny-imminent-iran-strike-plans-1.500774893"
-    },
-    {
-      "id": "hormuz-projectile-2026-12-07",
-      "lat": 26.45,
-      "lng": 56.4,
-      "place": "Strait of Hormuz",
-      "title": "UKMTO says tanker struck by unknown projectile in Hormuz",
-      "summary": "UKMTO reported the strike at about 09:15 GMT on Monday; no damage to the vessel or pollution was reported.",
-      "kind": "military",
-      "time": "2026-12-07T09:15:00Z",
-      "source": "https://www.middleeasteye.net/live-blog/live-blog-update/ukmto-says-tanker-hit-unknown-projectile-hormuz"
     },
     {
       "id": "hormuz-mine-claim-2026-12-07",
