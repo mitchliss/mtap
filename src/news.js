@@ -298,6 +298,18 @@ export const NEWS = [
     diff: 2,
     fact: "The Strait of Hormuz, only about 33 km wide at its narrowest, carries roughly a fifth of the world's oil; on 2 December 2026 Iran's Revolutionary Guard Navy claimed two tankers had struck mines there, a claim not independently confirmed.",
   },
+  {
+    pn: 144,
+    slot: 2,
+    name: 'Zaporizhzhia steelworks, Ukraine',
+    prompt: 'Overnight strikes reported on a steelworks on the Dnipro river',
+    lat: 47.86,
+    lng: 35.13,
+    country: 'Ukraine',
+    continent: 'Europe',
+    diff: 2,
+    fact: 'The Zaporizhstal plant is among Ukraine\'s largest steelworks; on 9 December 2026 Russia\'s defence ministry said it had hit the Zaporizhzhia site in overnight strikes.',
+  },
 ];
 
 export function newsRollFor(pn) {
