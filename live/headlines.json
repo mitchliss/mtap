@@ -1,6 +1,39 @@
 {
-  "updated": "2026-12-10T10:04:48Z",
+  "updated": "2026-12-11T10:10:00Z",
   "pins": [
+    {
+      "id": "tehran-energy-schools-2026-12-11",
+      "lat": 35.69,
+      "lng": 51.39,
+      "place": "Tehran, Iran",
+      "title": "Tehran closes some schools to save energy as shortages hit",
+      "summary": "Al Jazeera reported schools and universities were closed in at least five Iranian provinces to save energy as shortages worsened after nine months of war.",
+      "kind": "other",
+      "time": "2026-12-11T09:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/11/iran-war-live-tehran-closes-some-schools-to-save-energy-as-shortages-hit"
+    },
+    {
+      "id": "house-iran-vote-2026-12-10",
+      "lat": 38.89,
+      "lng": -77.01,
+      "place": "US Capitol, Washington DC",
+      "title": "US House votes 213-208 to end US military involvement in Iran war",
+      "summary": "The House passed a war powers measure backed by four Republicans. It is largely symbolic; a similar resolution in June did not halt US operations.",
+      "kind": "politics",
+      "time": "2026-12-10T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/2026/12/11/us-house-votes-again-to-end-war-on-iran-with-support-of-four-republicans"
+    },
+    {
+      "id": "ukraine-overnight-2026-12-09",
+      "lat": 47.84,
+      "lng": 35.14,
+      "place": "Zaporizhzhia, Ukraine",
+      "title": "Russia reports hitting Zaporizhstal steelworks and Kyiv-region plants in overnight strikes",
+      "summary": "Russia's ministry said it hit a Kyiv-region plant making missile-fuel ingredients, a drone site, and the Zaporizhzhia steelworks. Ukraine reported strikes on two regions.",
+      "kind": "conflict",
+      "time": "2026-12-09T12:00:00Z",
+      "source": "https://euronews.com/2026/12/09/four-killed-as-russia-hammers-two-ukrainian-regions-in-massive-overnight-strikes"
+    },
     {
       "id": "taiz-strikes-2026-12-09",
       "lat": 13.58,
@@ -33,39 +66,6 @@
       "kind": "military",
       "time": "2026-12-08T12:00:00Z",
       "source": "https://www.aljazeera.com/amp/news/liveblog/2026/12/8/iran-war-live-tehran-wants-real-peace-deal-missile-downed-over-riyadh"
-    },
-    {
-      "id": "khasab-lng-2026-12-08",
-      "lat": 26.3,
-      "lng": 56.5,
-      "place": "Off Khasab, Oman (Strait of Hormuz)",
-      "title": "LNG tanker reportedly hit by projectile and on fire leaving Hormuz; Qatar condemns",
-      "summary": "UKMTO said the tanker was struck about nine nautical miles northeast of Khasab and caught fire. Reports described it as Qatari; officials had not confirmed that.",
-      "kind": "military",
-      "time": "2026-12-08T00:00:00Z",
-      "source": "https://thursdaytimes.com/2026/12/08/news/international/lng-tanker-fire-projectile-strike-strait-of-hormuz/"
-    },
-    {
-      "id": "riyadh-missile-2026-12-07",
-      "lat": 24.71,
-      "lng": 46.68,
-      "place": "Riyadh, Saudi Arabia",
-      "title": "Saudi-led coalition says it intercepted Houthi ballistic missile aimed at Riyadh",
-      "summary": "The coalition said air defenses destroyed a ballistic missile launched by the Houthis toward the Riyadh area on Monday night.",
-      "kind": "military",
-      "time": "2026-12-07T21:00:00Z",
-      "source": "https://gulfnews.com/world/americas/middle-east-conflict-saudi-arabia-intercepts-missile-targeting-riyadh-as-us-officials-deny-imminent-iran-strike-plans-1.500774893"
-    },
-    {
-      "id": "hormuz-mine-claim-2026-12-07",
-      "lat": 26.6,
-      "lng": 56.9,
-      "place": "Eastern Strait of Hormuz",
-      "title": "Iran says oil tanker hit a mine in eastern Hormuz; unverified",
-      "summary": "Iran's navy said a tanker caught fire after hitting a naval mine. Reuters could not immediately verify the claim.",
-      "kind": "military",
-      "time": "2026-12-07T12:00:00Z",
-      "source": "https://www.arabnews.com/middle-east/iran-says-oil-tanker-hit-mine-in-hormuz-ukmto-reports-tanker-struck-by-unknown-projectile-3015566"
     }
   ]
 }
