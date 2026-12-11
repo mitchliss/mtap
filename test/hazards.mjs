@@ -176,12 +176,22 @@ await test('headlines: strict validation, 72 h window, https only, freshest 12',
   assert.equal(parseHeadlines({ pins: [pin({ title: 'A <b>bold</b>\u0007 claim' })] }, { now: NOW })[0].title, 'A b bold /b claim');
 });
 
-await test('the committed sample file is valid but never drawn', async () => {
-  const sample = JSON.parse(await readFile('live/headlines.json', 'utf8'));
+await test('the sample headlines file is valid but never drawn', async () => {
+  // The news routine overwrites live/headlines.json with real pins, so the original sample lives in fixtures.
+  const sample = JSON.parse(await readFile('test/fixtures/headlines-sample.json', 'utf8'));
   const t = Date.parse(sample.pins[0].time) + HOUR;
   assert.deepEqual(parseHeadlines(sample, { now: t }), []);
   const renamed = { pins: sample.pins.map((p) => ({ ...p, id: p.id.replace(/^sample-/, 's-') })) };
   assert.equal(parseHeadlines(renamed, { now: t }).length, sample.pins.length, 'every sample pin passes validation');
+});
+
+await test('the committed live headlines file parses: every pin valid at its own time', async () => {
+  const live = JSON.parse(await readFile('live/headlines.json', 'utf8'));
+  assert.ok(Array.isArray(live.pins));
+  for (const p of live.pins) {
+    const drawn = parseHeadlines({ pins: [p] }, { now: Date.parse(p.time) + HOUR });
+    assert.equal(drawn.length, p.id.startsWith('sample-') ? 0 : 1, `pin ${p.id} should pass validation`);
+  }
 });
 
 await test('news line: freshest pin within 600 km, linked source', () => {
