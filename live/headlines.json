@@ -1,6 +1,39 @@
 {
-  "updated": "2026-12-11T10:10:00Z",
+  "updated": "2026-12-12T10:04:39Z",
   "pins": [
+    {
+      "id": "riyadh-missiles-2026-12-12",
+      "lat": 24.71,
+      "lng": 46.68,
+      "place": "Riyadh, Saudi Arabia",
+      "title": "Houthi ballistic missiles reported downed near Riyadh as Yemen fighting escalates",
+      "summary": "Al Jazeera reported Houthi missiles were downed near Riyadh while fighting rose in Yemen and pressure tightened on besieged Taiz.",
+      "kind": "military",
+      "time": "2026-12-12T06:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/12/iran-war-live-houthi-missiles-target-riyadh-as-yemen-fighting-escalates"
+    },
+    {
+      "id": "hormuz-tankers-2026-12-11",
+      "lat": 26.57,
+      "lng": 56.25,
+      "place": "Strait of Hormuz",
+      "title": "IRGC says two \"rogue\" tankers exploded after hitting mines in Strait of Hormuz",
+      "summary": "Iran's IRGC Navy said two oil tankers exploded and caught fire after hitting naval mines in the strait, according to Al Jazeera's live coverage.",
+      "kind": "military",
+      "time": "2026-12-11T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/11/iran-war-live-tehran-closes-some-schools-to-save-energy-as-shortages-hit?update=5234385"
+    },
+    {
+      "id": "hormuz-israel-ban-2026-12-11",
+      "lat": 26.57,
+      "lng": 56.25,
+      "place": "Strait of Hormuz",
+      "title": "Iran announces 24-month Hormuz ban on ships visiting Israeli ports",
+      "summary": "Iran said ships that stop at Israeli ports will be barred from passing through the Strait of Hormuz from 1 January 2027.",
+      "kind": "politics",
+      "time": "2026-12-11T12:00:00Z",
+      "source": "https://aljazeera.com/news/2026/12/11/irans-24-month-hormuz-ban-on-ships-visiting-israeli-ports-what-we-know"
+    },
     {
       "id": "tehran-energy-schools-2026-12-11",
       "lat": 35.69,
@@ -33,39 +66,6 @@
       "kind": "conflict",
       "time": "2026-12-09T12:00:00Z",
       "source": "https://euronews.com/2026/12/09/four-killed-as-russia-hammers-two-ukrainian-regions-in-massive-overnight-strikes"
-    },
-    {
-      "id": "taiz-strikes-2026-12-09",
-      "lat": 13.58,
-      "lng": 44.02,
-      "place": "Taiz, Yemen",
-      "title": "Yemeni government reports 13 air strikes on Houthi positions near Taiz",
-      "summary": "Yemeni government forces said they struck Houthi positions and gatherings in Taiz governorate on Wednesday, as the Saudi-led coalition escalated after the Riyadh tower strike.",
-      "kind": "military",
-      "time": "2026-12-09T08:00:00Z",
-      "source": "https://aljazeera.com/news/2026/12/9/saudi-led-coalition-yemeni-government-attack-houthis-after-riyadh-strike"
-    },
-    {
-      "id": "riyadh-kingdom-tower-2026-12-09",
-      "lat": 24.71,
-      "lng": 46.67,
-      "place": "Kingdom Centre, Riyadh, Saudi Arabia",
-      "title": "Houthi projectile reportedly hits Riyadh's Kingdom Centre tower",
-      "summary": "Saudi Civil Defense said 13 people were injured and the building was damaged in the early-Wednesday strike. The Houthis had earlier urged people to evacuate the tower.",
-      "kind": "military",
-      "time": "2026-12-09T02:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/9/iran-war-live-us-tightens-sanctions-houthi-missile-hits-tower-in-riyadh"
-    },
-    {
-      "id": "khamis-mushait-gas-2026-12-08",
-      "lat": 18.31,
-      "lng": 42.73,
-      "place": "Khamis Mushait, Saudi Arabia",
-      "title": "Houthi drone reportedly hits gas facility in Khamis Mushait",
-      "summary": "The Saudi-led coalition spokesman said a Houthi drone hit a gas facility in the southwestern city.",
-      "kind": "military",
-      "time": "2026-12-08T12:00:00Z",
-      "source": "https://www.aljazeera.com/amp/news/liveblog/2026/12/8/iran-war-live-tehran-wants-real-peace-deal-missile-downed-over-riyadh"
     }
   ]
 }
