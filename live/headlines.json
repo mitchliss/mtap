@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T10:04:56Z",
+  "updated": "2026-12-14T10:10:00Z",
   "pins": [
     {
       "id": "riyadh-drone-2026-12-13",
@@ -66,28 +66,6 @@
       "kind": "politics",
       "time": "2026-12-11T12:00:00Z",
       "source": "https://aljazeera.com/news/2026/12/11/irans-24-month-hormuz-ban-on-ships-visiting-israeli-ports-what-we-know"
-    },
-    {
-      "id": "tehran-energy-schools-2026-12-11",
-      "lat": 35.69,
-      "lng": 51.39,
-      "place": "Tehran, Iran",
-      "title": "Tehran closes some schools to save energy as shortages hit",
-      "summary": "Al Jazeera reported schools and universities were closed in at least five Iranian provinces to save energy as shortages worsened after nine months of war.",
-      "kind": "other",
-      "time": "2026-12-11T09:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/11/iran-war-live-tehran-closes-some-schools-to-save-energy-as-shortages-hit"
-    },
-    {
-      "id": "house-iran-vote-2026-12-10",
-      "lat": 38.89,
-      "lng": -77.01,
-      "place": "US Capitol, Washington DC",
-      "title": "US House votes 213-208 to end US military involvement in Iran war",
-      "summary": "The House passed a war powers measure backed by four Republicans. It is largely symbolic; a similar resolution in June did not halt US operations.",
-      "kind": "politics",
-      "time": "2026-12-10T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/2026/12/11/us-house-votes-again-to-end-war-on-iran-with-support-of-four-republicans"
     }
   ]
 }
