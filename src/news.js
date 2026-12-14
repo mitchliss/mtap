@@ -310,6 +310,18 @@ export const NEWS = [
     diff: 2,
     fact: 'The Zaporizhstal plant is among Ukraine\'s largest steelworks; on 9 December 2026 Russia\'s defence ministry said it had hit the Zaporizhzhia site in overnight strikes.',
   },
+  {
+    pn: 147,
+    slot: 2,
+    name: 'Aden, Yemen',
+    prompt: 'Drone attack reported on a Gulf of Aden port city',
+    lat: 12.83,
+    lng: 45.03,
+    country: 'Yemen',
+    continent: 'Asia',
+    diff: 2,
+    fact: "Aden sits in the crater of an extinct volcano on the Gulf of Aden; on 13 December 2026 Yemen's internationally recognised government reported a Houthi drone attack on the city.",
+  },
 ];
 
 export function newsRollFor(pn) {
