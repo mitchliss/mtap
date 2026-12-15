@@ -1,6 +1,61 @@
 {
-  "updated": "2026-12-14T10:10:00Z",
+  "updated": "2026-12-15T10:15:00Z",
   "pins": [
+    {
+      "id": "hormuz-qatari-ship-2026-12-15",
+      "lat": 26.57,
+      "lng": 56.25,
+      "place": "Strait of Hormuz",
+      "title": "Qatari ship reported hit in Strait of Hormuz",
+      "summary": "Al Jazeera's live coverage reported that a Qatari ship was hit in the Strait of Hormuz; details of the attack were not confirmed.",
+      "kind": "military",
+      "time": "2026-12-15T06:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/15/iran-war-live-rezaei-threatens-to-hit-any-location-used-for-us-attacks"
+    },
+    {
+      "id": "riyadh-missile-2026-12-15",
+      "lat": 24.71,
+      "lng": 46.68,
+      "place": "Riyadh, Saudi Arabia",
+      "title": "Houthi missile reported downed near Riyadh",
+      "summary": "Al Jazeera's live coverage reported a Houthi missile was downed near the Saudi capital.",
+      "kind": "military",
+      "time": "2026-12-15T06:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/15/iran-war-live-rezaei-threatens-to-hit-any-location-used-for-us-attacks"
+    },
+    {
+      "id": "hormuz-mines-2026-12-14",
+      "lat": 26.57,
+      "lng": 56.25,
+      "place": "Strait of Hormuz",
+      "title": "Iran says eight tankers hit mines in Strait of Hormuz",
+      "summary": "Iran said eight tankers struck naval mines in and near the strait; Al Jazeera relayed the claim, which was not independently confirmed.",
+      "kind": "military",
+      "time": "2026-12-14T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/14/iran-war-live-araghchi-urges-talks-houthis-fire-four-missiles-at-marib"
+    },
+    {
+      "id": "marib-missiles-2026-12-14",
+      "lat": 15.46,
+      "lng": 45.32,
+      "place": "Marib, Yemen",
+      "title": "Houthis reported firing four missiles at Marib",
+      "summary": "Al Jazeera's live coverage reported Houthi missile fire on the government-held city of Marib in central Yemen.",
+      "kind": "conflict",
+      "time": "2026-12-14T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/14/iran-war-live-araghchi-urges-talks-houthis-fire-four-missiles-at-marib"
+    },
+    {
+      "id": "kuwait-airbase-2026-12-14",
+      "lat": 29.34,
+      "lng": 47.52,
+      "place": "Kuwait",
+      "title": "Iran claims drone attack on Kuwaiti airbase; Kuwait condemns",
+      "summary": "Iran claimed a drone attack on an airbase in Kuwait, and Kuwait's foreign ministry condemned repeated Iranian attacks. Base location not specified; pin is approximate.",
+      "kind": "military",
+      "time": "2026-12-14T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/15/iran-war-live-rezaei-threatens-to-hit-any-location-used-for-us-attacks"
+    },
     {
       "id": "riyadh-drone-2026-12-13",
       "lat": 24.71,
@@ -33,39 +88,6 @@
       "kind": "politics",
       "time": "2026-12-12T12:00:00Z",
       "source": "https://aljazeera.com/news/2026/12/12/hezbollah-supporters-close-beirut-roads-overnight-before-planned-march"
-    },
-    {
-      "id": "riyadh-missiles-2026-12-12",
-      "lat": 24.71,
-      "lng": 46.68,
-      "place": "Riyadh, Saudi Arabia",
-      "title": "Houthi ballistic missiles reported downed near Riyadh as Yemen fighting escalates",
-      "summary": "Al Jazeera reported Houthi missiles were downed near Riyadh while fighting rose in Yemen and pressure tightened on besieged Taiz.",
-      "kind": "military",
-      "time": "2026-12-12T06:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/12/iran-war-live-houthi-missiles-target-riyadh-as-yemen-fighting-escalates"
-    },
-    {
-      "id": "hormuz-tankers-2026-12-11",
-      "lat": 26.57,
-      "lng": 56.25,
-      "place": "Strait of Hormuz",
-      "title": "IRGC says two \"rogue\" tankers exploded after hitting mines in Strait of Hormuz",
-      "summary": "Iran's IRGC Navy said two oil tankers exploded and caught fire after hitting naval mines in the strait, according to Al Jazeera's live coverage.",
-      "kind": "military",
-      "time": "2026-12-11T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/11/iran-war-live-tehran-closes-some-schools-to-save-energy-as-shortages-hit?update=5234385"
-    },
-    {
-      "id": "hormuz-israel-ban-2026-12-11",
-      "lat": 26.57,
-      "lng": 56.25,
-      "place": "Strait of Hormuz",
-      "title": "Iran announces 24-month Hormuz ban on ships visiting Israeli ports",
-      "summary": "Iran said ships that stop at Israeli ports will be barred from passing through the Strait of Hormuz from 1 January 2027.",
-      "kind": "politics",
-      "time": "2026-12-11T12:00:00Z",
-      "source": "https://aljazeera.com/news/2026/12/11/irans-24-month-hormuz-ban-on-ships-visiting-israeli-ports-what-we-know"
     }
   ]
 }
