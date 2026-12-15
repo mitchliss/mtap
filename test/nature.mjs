@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { FEATURES } from '../src/features.js';
 import { FEATURE_LIST } from '../scripts/feature-list.mjs';
 import { registerShape, shapeFor, nearestOnShape, insideShape, featureDistanceKm, loadFeatureShape } from '../src/featureshape.js';
-import { dailyPicksFor, scoreGuess, FEATURE_START, FEATURE_WINDOW, GameSession, featureLoc } from '../src/game.js';
+import { dailyPicksFor, scoreGuess, FEATURE_START, isHeritageDay, GameSession, featureLoc } from '../src/game.js';
 import { tagsFor } from '../src/themes.js';
 import { LOCATIONS } from '../src/locations.js';
 import { distanceKm, prepareCountries } from '../src/geo.js';
@@ -72,21 +72,23 @@ await test('scoring: anywhere inside is 100; the decay applies to the edge dista
   assert.equal(featureDistanceKm({ id: 'not-loaded', lat: 0, lng: 0, rKm: 900 }, 0, 3, distanceKm), 0);
 });
 
-await test(`daily deals: none before #${FEATURE_START}, exactly one a day after, never the news/heritage slot`, () => {
+await test(`daily deals: none before #${FEATURE_START}, then rotating with heritage, never the news/heritage slot`, () => {
   for (let k = 100; k < FEATURE_START; k++) assert.ok(!dailyPicksFor(k).some((l) => l.isFeature), `#${k}`);
   const seen = new Map();
   for (let k = FEATURE_START; k < FEATURE_START + 400; k++) {
     const picks = dailyPicksFor(k);
     const f = picks.filter((l) => l.isFeature);
-    assert.equal(f.length, 1, `#${k} has one nature round`);
     assert.equal(picks.length, 5);
-    assert.ok(picks.some((l) => tagsFor(l).has('jewish')), `#${k} keeps its heritage place`);
+    if (isHeritageDay(k)) assert.ok(picks.some((l) => tagsFor(l).has('jewish')), `#${k} keeps its heritage place`);
+    if (k >= 148 && isHeritageDay(k)) assert.equal(f.length, 0);
+    else assert.equal(f.length, 1, `#${k} has one nature round`);
+    if (!f.length) continue;
     const [w, s, e, n] = f[0].bbox;
     for (const l of picks) if (!l.isFeature) {
       const inBox = l.lat >= s - 1 && l.lat <= n + 1 && [l.lng, l.lng + 360, l.lng - 360].some((x) => x >= w - 1 && x <= e + 1);
       assert.ok(!inBox, `#${k}: ${l.name} sits inside ${f[0].name}`);
     }
-    if (seen.has(f[0].name)) assert.ok(k - seen.get(f[0].name) >= FEATURE_WINDOW, `${f[0].name} repeats after ${k - seen.get(f[0].name)} days`);
+    if (seen.has(f[0].name)) assert.ok(k - seen.get(f[0].name) >= 366, `${f[0].name} repeats after ${k - seen.get(f[0].name)} days`);
     seen.set(f[0].name, k);
   }
   assert.ok(seen.size > 150, `${seen.size} different nature rounds in 400 days`);

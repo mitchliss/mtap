@@ -7,6 +7,7 @@ trackViewport();
 import { Globe } from './globe.js';
 import { Experience, renderLiveLines } from './experience.js';
 import { initLensUI, lensLabel } from './lensui.js';
+import { challengeHint, biggestMiss } from './scorecard.js';
 import { describeQuakeRound } from './discovery.js';
 import { quakeFor } from './quakes.js';
 import { loadFeatureShape, shapeFor, nearestOnShape } from './featureshape.js';
@@ -16,10 +17,10 @@ import {
   GameSession, ROUNDS_PER_GAME, MAX_GAME_SCORE,
   dailySeed, practiceSeed, dailyAlreadyPlayed, recordDailyResult,
   emojiForScore, verdictForResult, buildShareText, computeStreak,
-  loadSettings, saveSettings, pickLocations, dailyPicksFor, multiplierForRound,
+  loadSettings, saveSettings, dailyPicksFor, multiplierForRound,
   practiceExcludeSet, noteLocationsSeen, dailyThemeFor, newsDecisionFor, loadJSON, saveJSON, DAILY_GENERATION,
 } from './game.js';
-import { archiveEntries, replayLocations, buildChallengePayload, importChallengePayload, visitedPlaces, shortDate } from './archive.js';
+import { tierColor, archiveEntries, replayLocations, buildChallengePayload, importChallengePayload, visitedPlaces, shortDate } from './archive.js';
 import { puzzleNumberForToday, todayDateText, mulberry32 } from './rng.js';
 import { fetchWikiSummary, fetchOnThisDay } from './enrich.js';
 import { startMusic, stopMusic, unlockIosAudio, duckMusic, MUSIC_STYLES } from './music.js';
@@ -51,7 +52,7 @@ const els = {
   startScreen: $('start-screen'), btnPlay: $('btn-play'), btnPractice: $('btn-practice'),
   startPuzzleLabel: $('start-puzzle-label'), startStreak: $('start-streak'),
   endScreen: $('end-screen'), endTitle: $('end-title'), endScoreValue: $('end-score-value'),
-  endEmoji: $('end-emoji'), endRounds: $('end-rounds'), endStats: $('end-stats'),
+  endRounds: $('end-rounds'), endStats: $('end-stats'),
   btnShare: $('btn-share'), btnPlayPractice: $('btn-play-practice'), btnExplore: $('btn-explore'),
   overviewPanel: $('overview-panel'), ovPrev: $('ov-prev'), ovNext: $('ov-next'), ovBack: $('ov-back'),
   ovRound: $('ov-round'), ovName: $('ov-name'), ovMeta: $('ov-meta'), ovFact: $('ov-fact'),
@@ -280,7 +281,15 @@ function startGame(isPractice) {
     return;
   }
   const seed = isPractice ? practiceSeed() : dailySeed();
-  beginSession(new GameSession(seed, isPractice, isPractice ? practiceExcludeSet() : null));
+  let game;
+  try {
+    game = new GameSession(seed, isPractice, isPractice ? practiceExcludeSet() : null);
+  } catch (err) {
+    if (!isPractice || !(err instanceof RangeError)) throw err;
+    toast('All fresh practice places played. Try a prior day in the archive.', 4200);
+    return;
+  }
+  beginSession(game);
 }
 
 function beginSession(s) {
@@ -330,6 +339,11 @@ function snapshotCaption() {
   return { title, line: 'The daily globe game. Five places. How close can you get?', slug: String(n) };
 }
 
+function dailyRival() {
+  const c = getChallenge(session && !session.isPractice ? session.seed : puzzleNumberForToday());
+  return c && c.n.toLowerCase() !== getActivePlayer()?.toLowerCase() ? { name: c.n, score: c.s } : null;
+}
+
 function beginRound() {
   shareCaption = null;
   experience?.round();
@@ -375,11 +389,13 @@ function beginRound() {
     labelEl.textContent = loc.isFeature ? promptLabelFor(loc) : quakeFor(loc) ? 'Tap where the ground shook…' : loc.isNews ? 'Tap where this is happening…' : loc.prompt ? 'Tap the place this describes…' : 'Tap where you think this is…';
     els.promptCard.classList.remove('family-round');
     const theme = (!session.isPractice || session.replayOf) ? dailyThemeFor(session.replayOf || session.seed) : null;
-    const prefix = session.replayOf ? `Replay #${session.replayOf} · ` : session.challenge ? `⚔️ vs ${session.challenge.name.replace(/[<>&]/g, '')} · ` : '';
+    const prefix = session.replayOf ? `Replay #${session.replayOf} · ` : '';
     els.promptSub.innerHTML = `${prefix}Round ${session.roundIndex + 1} of ${ROUNDS_PER_GAME}` +
       (mult > 1 ? ` · <span class="mult-chip">×${mult} points</span>` : '') +
       (loc.isFeature ? `<span class="news-chip nature-chip">${kindChip(loc.kind)}</span>` : quakeFor(loc) ? '<span class="news-chip quake-chip">〰️ Earthquake round</span>' : loc.isNews ? '<span class="news-chip">📰 In the news</span>' : theme ? `<span class="theme-chip">${theme.emoji} ${theme.title}</span>` : '');
   }
+  const rival = session.challenge || (!session.isPractice && dailyRival());
+  $('challenge-pace').textContent = challengeHint(rival, session.totalScore, session.roundIndex);
   if (isLandmark(loc)) els.promptSub.innerHTML += '<br>Landmark precision: +10 within 100 m · +25 within 25 m';
   renderRoundDots();
   show(els.promptCard);
@@ -496,7 +512,8 @@ function confirmGuess(lat, lng) {
         show(els.resultPop);
       }
     });
-    els.btnNext.textContent = session.roundIndex + 1 >= ROUNDS_PER_GAME ? 'See results →' : 'Next →';
+    els.btnNext.textContent = session.roundIndex + 1 >= session.locations.length ? 'See results →'
+      : session.locations[session.roundIndex + 1].isFamily ? 'Family bonus →' : 'Next →';
     show(els.resultPanel);
     if (!getActivePlayer() && !localStorage.getItem('marctap.guestAsked')) {
       show($('guest-invite'));
@@ -504,7 +521,7 @@ function confirmGuess(lat, lng) {
     }
     renderRoundDots();
     flyPoints(`+${result.points}`);
-    setScoreDisplay(prevTotal + result.points, prevTotal);
+    setScoreDisplay(session.totalScore, prevTotal);
     if (result.bullseye) burstConfetti(60);
     if (result.score >= 70) sounds.good(); else if (result.score < 15) sounds.bad(); else sounds.tap();
   }, 1450);
@@ -552,9 +569,10 @@ function endGame() {
   const prevBest = computeStreak().best; // before this game is recorded
   if (!session.isPractice) {
     saveJSON('dailyProgress', null); // the finished game supersedes the checkpoint
-    recordDailyResult(puzzleNumberForToday(), rounds, total);
+    // Finishing across midnight must never save yesterday's places as today's.
+    recordDailyResult(session.seed, rounds, total);
     const emojis = session.results.filter((r) => !r.isBonus).map((r) => emojiForScore(r.score)).join('');
-    if (player) recordPlayerResult(player, puzzleNumberForToday(), total, emojis, bonus);
+    if (player) recordPlayerResult(player, session.seed, total, emojis, bonus);
     if (total > prevBest && prevBest > 0) {
       burstConfetti(110);
       toast(`🎉 New personal best: ${total}!`, 3000);
@@ -576,23 +594,13 @@ function endGame() {
 
   // Challenge verdict
   hide(els.endChallenge);
-  if (!session.isPractice && player) {
-    const c = getChallenge(puzzleNumberForToday());
-    if (c && c.n.toLowerCase() !== player.toLowerCase()) {
-      const diff = total - c.s;
-      els.endChallenge.textContent =
-        diff > 0 ? `🏆 You beat ${c.n}'s ${c.s} by ${diff}!` :
-        diff === 0 ? `🤝 Dead tie with ${c.n} at ${c.s}!` :
-        `😤 ${c.n}'s ${c.s} stands — you were ${-diff} short.`;
-      show(els.endChallenge);
-    }
-  }
+  if (!session.isPractice) showDailyChallenge(total);
 
   els.endTitle.textContent = session.replayOf
     ? `Replay · MTap #${session.replayOf} (${shortDate(session.replayOf)})`
     : session.challenge ? 'Challenge complete!'
     : session.isPractice ? 'Practice complete!'
-    : `MTap #${puzzleNumberForToday()} complete!`;
+    : `MTap #${session.seed} complete!`;
   // Head-to-head verdict (a challenge link carried the challenger's score).
   if (session.challenge) {
     const c = session.challenge;
@@ -611,24 +619,7 @@ function endGame() {
     show(els.endChallenge);
   }
   els.endScoreValue.textContent = total;
-  els.endEmoji.textContent = session.results.map((r) => emojiForScore(r.score)).join(' ');
-
-  els.endRounds.innerHTML = '';
-  session.results.forEach((r, i) => {
-    const row = document.createElement('div');
-    row.className = 'end-round-row';
-    row.innerHTML = `
-      <span>${emojiForScore(r.score)}</span>
-      <span class="rr-name"></span>
-      <span class="rr-mult">${r.multiplier > 1 ? '×' + r.multiplier : ''}</span>
-      <span class="rr-dist"></span>
-      <span class="rr-pts">+${r.points}</span>`;
-    row.querySelector('.rr-name').textContent = r.target.name;
-    appendPinNote(row, r.countryMatch ? null : r.guessCountry, !r.guessCountry && !r.bullseye);
-    row.querySelector('.rr-dist').textContent = `${r.score}% · ${formatDistance(r.distanceKm, settings.miles)}`;
-    row.addEventListener('click', () => enterOverview(i));
-    els.endRounds.appendChild(row);
-  });
+  renderScorecard(rounds, session.locations);
 
   const stats = computeStreak();
   els.endStats.innerHTML = session.isPractice
@@ -639,21 +630,63 @@ function endGame() {
   renderOnThisDay();
 }
 
-// Small dim note under the round's place name saying where the pin actually
-// landed — the family wants to know which country they really selected.
-// pinCountry: country object/name for a wrong-country land pin (null = skip);
-// openWater: true when the pin missed land entirely.
-function appendPinNote(row, pinCountry, openWater) {
-  const text = pinCountry ? `📍 you pinned ${pinCountry.name || pinCountry}` : openWater ? '📍 you pinned open water' : null;
-  if (!text) return;
-  const note = document.createElement('div');
-  note.className = 'rr-pin';
-  note.textContent = text;
-  row.querySelector('.rr-name').appendChild(note);
+function showDailyChallenge(total) {
+  const rival = dailyRival();
+  if (!rival) return;
+  const diff = total - rival.score;
+  els.endChallenge.textContent = diff > 0 ? `🏆 You beat ${rival.name}’s ${rival.score} by ${diff}!` :
+    diff === 0 ? `🤝 Tied with ${rival.name} at ${total}!` :
+    `${rival.name} scored ${rival.score} · ${-diff} points ahead`;
+  show(els.endChallenge);
+}
+
+// Fresh and revisited scorecards use identical rows. No user-provided names
+// are interpolated into markup. Older records may lack a multiplier or pin.
+function renderScorecard(rounds, targets) {
+  els.endRounds.replaceChildren();
+  els.endRounds.closest('.end-inner').scrollTop = 0;
+  const miss = biggestMiss(rounds);
+  const review = $('review-miss');
+  review.hidden = miss < 0;
+  review.onclick = () => enterOverview(miss);
+  rounds.forEach((r, i) => {
+    const target = targets[i];
+    const row = document.createElement(target ? 'button' : 'div');
+    row.className = 'end-round-row';
+    row.innerHTML = `
+      <span class="rr-ring" aria-hidden="true"><span></span></span>
+      <span class="rr-detail"><span class="rr-name"></span><span class="rr-dist"></span></span>
+      <span class="rr-value"><span class="rr-pts"></span><span class="rr-mult"></span></span>`;
+    row.style.setProperty('--accuracy', r.score + '%');
+    row.style.setProperty('--tier', tierColor(r.score));
+    row.querySelector('.rr-ring span').textContent = emojiForScore(r.score);
+    row.querySelector('.rr-name').textContent = r.name;
+    row.querySelector('.rr-pts').textContent = '+' + (r.points ?? r.score);
+    row.querySelector('.rr-mult').textContent = r.b ? 'Bonus' : r.multiplier > 1 ? '×' + r.multiplier : '';
+    const d = formatDistance(r.distanceKm, settings.miles);
+    const distance = target?.isFeature ? (r.distanceKm <= 0.5 ? 'Inside' : d + ' to edge') : d;
+    row.querySelector('.rr-dist').textContent = r.score + '% · ' + distance;
+    if (r.guess && !r.b && r.score < 100) {
+      const pin = countryAt(r.guess.lat, r.guess.lng);
+      if (!pin || pin.name !== target?.country) {
+        const note = document.createElement('span');
+        note.className = 'rr-pin';
+        note.textContent = 'Pinned ' + (pin?.name || 'open water');
+        row.querySelector('.rr-detail').append(note);
+      }
+    }
+    if (target) {
+      row.type = 'button';
+      row.title = 'Explore ' + r.name + ' on the globe';
+      row.addEventListener('click', () => enterOverview(i));
+    }
+    els.endRounds.appendChild(row);
+  });
 }
 
 function showEndScreenForRecorded(record) {
   // Rebuild the end screen from a stored daily result (revisiting after playing).
+  session = null;
   els.endTitle.textContent = `MTap #${puzzleNumberForToday()} — already played today!`;
   els.endScoreValue.textContent = record.total;
   hide(els.endChallenge);
@@ -665,31 +698,8 @@ function showEndScreenForRecorded(record) {
   } else {
     hide(els.endBonus);
   }
-  els.endEmoji.textContent = record.rounds.map((r) => emojiForScore(r.score)).join(' ');
-  els.endRounds.innerHTML = '';
-  // Older records only stored guess coords; resolve the pinned country and the
-  // target country (via the deterministic daily deal) on the fly.
-  const recLocs = dailyPicksFor(puzzleNumberForToday());
-  record.rounds.forEach((r, i) => {
-    const pts = r.points != null ? r.points : r.score; // old records predate multipliers
-    const row = document.createElement('div');
-    row.className = 'end-round-row';
-    row.innerHTML = `
-      <span>${emojiForScore(r.score)}</span>
-      <span class="rr-name"></span>
-      <span class="rr-mult">${r.multiplier > 1 ? '×' + r.multiplier : ''}</span>
-      <span class="rr-dist"></span>
-      <span class="rr-pts">+${pts}</span>`;
-    row.querySelector('.rr-name').textContent = r.name;
-    if (r.guess && !r.b) {
-      const pin = countryAt(r.guess.lat, r.guess.lng);
-      const targetCountry = recLocs[i] ? recLocs[i].country : null;
-      appendPinNote(row, pin && pin.name !== targetCountry ? pin : null, !pin && r.score < 100);
-    }
-    row.querySelector('.rr-dist').textContent = `${r.score}% · ${formatDistance(r.distanceKm, settings.miles)}`;
-    row.addEventListener('click', () => enterOverview(i));
-    els.endRounds.appendChild(row);
-  });
+  showDailyChallenge(record.total);
+  renderScorecard(record.rounds, dailyPicksFor(puzzleNumberForToday()));
   const stats = computeStreak();
   els.endStats.innerHTML =
     `🔥 Streak: <b>${stats.streak}</b> · Played: <b>${stats.played}</b> · Best: <b>${stats.best}</b> · Avg: <b>${stats.average}</b>`;
@@ -729,7 +739,7 @@ function buildOverviewItems() {
   // Prefer the live session; otherwise reconstruct today's daily from the stored
   // record + the deterministic daily pick (same seed -> same 5 locations).
   let items = null;
-  if (session && session.results.length === ROUNDS_PER_GAME) {
+  if (session && session.results.length >= ROUNDS_PER_GAME) {
     items = session.results.map((r) => ({
       lat: r.target.lat, lng: r.target.lng, name: r.target.name, fact: r.target.fact || '', quake: quakeFor(r.target),
       guess: r.guess, distanceKm: r.distanceKm,
@@ -1369,7 +1379,7 @@ async function runSync(kind) {
 // ---------- share ----------
 
 async function shareScore() {
-  const pn = puzzleNumberForToday();
+  const pn = session && !session.isPractice ? session.seed : puzzleNumberForToday();
   const player = getActivePlayer() || 'Someone';
   let total, bonus, isPractice, mainScores;
   if (session && session.results.length >= ROUNDS_PER_GAME) {
@@ -1419,7 +1429,7 @@ async function shareScore() {
 function saveDailyProgress() {
   if (!session || session.isPractice) return;
   saveJSON('dailyProgress', {
-    pn: puzzleNumberForToday(),
+    pn: session.seed,
     gen: DAILY_GENERATION,
     rounds: session.results.map((r) => ({
       name: r.target.name, score: r.score, points: r.points, multiplier: r.multiplier,
@@ -1738,7 +1748,7 @@ async function boot() {
   els.btnHelp.addEventListener('click', () => show(els.helpModal));
   $('btn-restore-family').addEventListener('click', () => {
     resetSkippedFamilyPlaces();
-    toast('Skipped questions restored. Recently played places still have a 30-day break.', 4000);
+    toast('Skipped questions restored. Recently played places still have a one-year break.', 4000);
   });
   els.btnSettings.addEventListener('click', () => show(els.settingsModal));
   document.querySelectorAll('[data-close]').forEach((b) => {

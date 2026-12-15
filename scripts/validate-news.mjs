@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 import { LOCATIONS } from '../src/locations.js';
 import { NEWS, newsRollFor } from '../src/news.js';
-import { dailyPicksFor } from '../src/game.js';
+import { YEAR_WINDOW, STRICT_START, samePlace } from '../src/rotation.js';
+import { dailyPicksFor, PRACTICE_CITIES } from '../src/game.js';
 import { countryAt, distanceKm, prepareCountries } from '../src/geo.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,6 +68,16 @@ export function validateNewsEntries(entries, { now = new Date(), currentPuzzle =
     }
     if (Number.isFinite(entry.lat) && Number.isFinite(entry.lng)) {
       if (LOCATIONS.some((l) => distanceKm(entry.lat, entry.lng, l.lat, l.lng) < 5)) errors.push(`${at}: within 5km of static location`);
+      // "force" and "allowNear" can never bypass the annual cooldown.
+      if (entry.name && Number.isInteger(entry.pn) && entry.pn >= STRICT_START) {
+        if (PRACTICE_CITIES.some(city => samePlace(city, entry))) errors.push(`${at}: practice-only city`);
+        for (let pn = Math.max(1, entry.pn - YEAR_WINDOW); pn < entry.pn; pn++) {
+          if (dailyPicksFor(pn).some(loc => samePlace(loc, entry))) {
+            errors.push(`${at}: repeat of #${pn} within the past year`);
+            break;
+          }
+        }
+      }
       if (!entry.allowNear && Number.isInteger(entry.pn)) {
         outer: for (let pn = Math.max(1, entry.pn - 30); pn < entry.pn; pn++) {
           for (const l of dailyPicksFor(pn)) if (distanceKm(entry.lat, entry.lng, l.lat, l.lng) < 100) {

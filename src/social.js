@@ -5,7 +5,8 @@
 // merges its payload into the local store - the family group chat is the network.
 // Nothing is ever sent to a server and nothing personal lives in the public repo.
 
-import { loadJSON, saveJSON } from './game.js';
+import { YEAR_WINDOW, samePlace, placeKey } from './rotation.js';
+import { loadJSON, saveJSON, dailyPicksFor } from './game.js';
 import { countryAt } from './geo.js';
 
 // ---------- payload encoding (URL-hash safe) ----------
@@ -252,21 +253,28 @@ export function familyPlaceForPuzzle(puzzleNumber, excludeAuthor = null) {
   if (!places.length) return null;
   const played = loadJSON('social.placesPlayed', {});
   const skipped = new Set(loadJSON('social.placesSkipped', []));
+  const lastSeen = new Map();
+  for (const [name, n] of Object.entries(played)) {
+    const key = placeKey(name);
+    lastSeen.set(key, Math.max(n, lastSeen.get(key) ?? -1));
+  }
+  const onCooldown = p => lastSeen.has(placeKey(p.name)) && puzzleNumber - lastSeen.get(placeKey(p.name)) <= YEAR_WINDOW;
+  const recentFamily = places.filter(onCooldown);
   const eligible = places.filter((p) =>
     (!excludeAuthor || !p.by || p.by.toLowerCase() !== excludeAuthor.toLowerCase()) &&
     !skipped.has(p.name.trim().toLowerCase()) &&
-    (typeof played[p.name.toLowerCase()] !== 'number' || puzzleNumber - played[p.name.toLowerCase()] >= 30)
+    !recentFamily.some(other => samePlace(other, p))
   );
   if (!eligible.length) return null;
-  const lastPlayed = (p) => {
-    const v = played[p.name.toLowerCase()];
-    return typeof v === 'number' ? v : -1; // never played sorts first
-  };
+  const lastPlayed = p => lastSeen.get(placeKey(p.name)) ?? -1;
   const hasPhoto = (p) => (p.photo || p.photoId) ? 0 : 1;
   const sorted = eligible.slice().sort((a, b) =>
     lastPlayed(a) - lastPlayed(b) ||          // least recently played first
     hasPhoto(a) - hasPhoto(b) ||              // photo challenges preferred
     a.name.localeCompare(b.name)              // stable
   );
-  return sorted[0];
+  // A custom photo or clue can point at a real daily answer.
+  const recent = [];
+  for (let n = Math.max(1, puzzleNumber - YEAR_WINDOW); n <= puzzleNumber; n++) recent.push(...dailyPicksFor(n));
+  return sorted.find(place => !recent.some(loc => samePlace(loc, place))) || null;
 }

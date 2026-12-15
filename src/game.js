@@ -1,6 +1,8 @@
 import { landmarkBonus } from './landmarks.js';
 // MarcTap game logic: daily round selection, scoring, persistence, share text.
 
+import { YEAR_WINDOW, STRICT_START, blockedNames, samePlace, practicePoints, practiceFeatures } from './rotation.js';
+import cities from './practice.json' with { type: 'json' };
 import { LOCATIONS } from './locations.js';
 import { distanceKm, countryAt } from './geo.js';
 import { mulberry32, seededShuffle, puzzleNumberForToday, todayKey } from './rng.js';
@@ -24,9 +26,8 @@ export const MAX_GAME_SCORE = ROUND_MULTIPLIERS.reduce((a, m) => a + m * MAX_ROU
 export const DAILY_GENERATION = 2;
 
 // Deterministic daily pick: 5 locations, easy -> hard, deduplicating countries
-// except for the explicit themed-day allowance. NEVER pass excludeNames for a daily pick -
-// dailies must stay identical for every player; exclusion is a practice-only
-// feature (avoids repeating recent games and spoiling upcoming dailies).
+// except for the explicit themed-day allowance. Local device history must
+// never affect a shared daily deal.
 // Pool-expansion guard: growing the database changes every seeded deal, which
 // would RE-DEAL the current day mid-day (non-comparable scores). Each tier pins
 // the pool size that was live through that puzzle number; new locations join
@@ -54,18 +55,21 @@ function poolForPuzzle(seed) {
 // the tag pool cannot, so a thin tag never breaks the deal.
 export function pickLocations(seed, excludeNames = null, opts = {}) {
   const rng = mulberry32((seed + DAILY_GENERATION * 1000003) * 7919 + 13);
-  let pool = poolForPuzzle(seed);
+  let pool = opts.pool || poolForPuzzle(seed);
   if (excludeNames && excludeNames.size) {
     const filtered = pool.filter((l) => !excludeNames.has(l.name));
-    if (filtered.length >= 40) pool = filtered; // never over-constrain the pick
+    // Only published legacy deals may relax this filter.
+    if (opts.strict || filtered.length >= 40) pool = filtered;
   }
   const shuffled = seededShuffle(pool, rng);
   const wantDiff = [1, 1, 2, 3, 3]; // ramp difficulty to match the x1/x1/x2/x3/x3 multipliers
   const picked = [];
   const balanced = !!opts.balanced;
+  const reserved = opts.reserved || null;
   const waterCount = () => picked.filter((l) => tagsFor(l).has('water')).length;
-  const allowed = (l) => !balanced || !tagsFor(l).has('water') || waterCount() < 2;
-  const usedCountries = new Set();
+  const allowed = (l) => (!balanced || !tagsFor(l).has('water') || waterCount() < 2) &&
+    (!opts.strict || ((!reserved || !samePlace(reserved, l)) && !picked.some(p => samePlace(p, l))));
+
   const tag = opts.preferTag || null;
   const hasTag = (l) => tag && tagsFor(l).has(tag);
   // Themed days may take up to THEME_MAX_PER_COUNTRY tagged places from one
@@ -78,7 +82,6 @@ export function pickLocations(seed, excludeNames = null, opts = {}) {
 
   // opts.reserved (v4.3 heritage days): a pre-chosen place that takes the slot
   // matching its difficulty; its country is claimed before the others fill.
-  const reserved = opts.reserved || null;
   const reservedSlot = reserved ? Math.max(0, wantDiff.indexOf(reserved.diff)) : -1;
   if (reserved) countryCount.set(reserved.country || reserved.name, 1);
   for (const [slot, targetDiff] of wantDiff.entries()) {
@@ -92,6 +95,7 @@ export function pickLocations(seed, excludeNames = null, opts = {}) {
       shuffled.find((l) => okMixed(l, targetDiff)) ||
       shuffled.find((l) => okMixed(l, null)) ||
       shuffled.find((l) => !picked.includes(l) && allowed(l));
+    if (!choice) throw new RangeError('No fresh locations left for a full game');
     picked.push(choice);
     countryCount.set(choice.country || choice.name, countOf(choice) + 1);
   }
@@ -109,7 +113,7 @@ export function dailyThemeFor(n) {
 
 export function dailySeed() { return puzzleNumberForToday(); }
 
-// ---------- daily picks with a rolling 30-day no-repeat window ----------
+// ---------- daily picks: historical rules, then one rolling year ----------
 // From NO_REPEAT_START onward, each daily excludes every location dealt in the
 // previous 29 days. The chain is computed iteratively from the regime start, so
 // it is fully deterministic - every player derives the identical sequence.
@@ -119,7 +123,7 @@ const NO_REPEAT_START = 7;        // puzzle #7 = Jul 28, 2026 (earlier days stay
 // year. That only works with a pool comfortably above 5*365 names — the
 // year-window Node gate asserts the margin on every run. Gated by puzzle number
 // so no already-dealt day changes.
-const YEAR_WINDOW = 365;
+
 const YEAR_WINDOW_START = 48;     // puzzle #48 = Sep 7, 2026
 // The exclusion pass covers (days - 1) prior deals, so the year regime passes
 // YEAR_WINDOW + 1 to exclude a full 365 previous days (min repeat gap: 366).
@@ -134,28 +138,27 @@ const dailyPickCache = new Map(); // puzzle number -> picks (avoids re-walking t
 // Puzzle #1 (Jul 22, 2026) was a Wednesday: pn % 7 → 5 = Sun, 0 = Tue, 3 = Fri.
 export const HERITAGE_SCHEDULE_START = 110; // Nov 8, 2026
 const HERITAGE_WEEKDAYS = new Set([5, 0, 3]);
-// v4.6 (family: 'still not seeing so many Jewish places'): from #111 EVERY day
-// deals one. 267 heritage places can't fill a full no-repeat year at one a day,
-// so heritage places get their own shorter window: never repeated within
-// HERITAGE_WINDOW days (the rest of the pool keeps the 365-day rule).
+// Published puzzles #111–147 included a heritage round every day.
 export const DAILY_HERITAGE_START = 111; // Nov 9, 2026
-export const HERITAGE_WINDOW = 240;
-export const isHeritageDay = (k) => k >= DAILY_HERITAGE_START || (k >= HERITAGE_SCHEDULE_START && HERITAGE_WEEKDAYS.has(k % 7));
+// Spread the smaller pools across the year instead of giving them an exception.
+// Four heritage days and three nature days each week, with daily slots for news.
+export const isHeritageDay = k => k >= STRICT_START ? HERITAGE_WEEKDAYS.has(k % 7) || k % 7 === 1
+  : k >= DAILY_HERITAGE_START || (k >= HERITAGE_SCHEDULE_START && HERITAGE_WEEKDAYS.has(k % 7));
 
 // The heritage place for day k: never one dealt inside the no-repeat year
 // (by name — the 100km proximity rule is skipped here, since most heritage
 // sites cluster in Israel), preferring one not near anything from the last
 // 30 days. Seeded, so every player gets the same place.
-function pickHeritage(k, pool, window) {
-  const days = k >= DAILY_HERITAGE_START ? HERITAGE_WINDOW : windowDaysFor(k);
+function pickHeritage(k, pool, window, hardBlock = null) {
+  const days = hardBlock ? 30 : windowDaysFor(k);
   const blocked = new Set();
   const recent = [];
   for (const w of window) {
     if (w.n < k - (days - 1)) continue;
-    for (const l of w.picks) blocked.add(l.name);
+    if (!hardBlock) for (const l of w.picks) blocked.add(l.name);
     if (w.n >= k - 29) recent.push(...w.picks);
   }
-  const open = pool.filter((l) => tagsFor(l).has('jewish') && !blocked.has(l.name));
+  const open = pool.filter((l) => tagsFor(l).has('jewish') && !(hardBlock || blocked).has(l.name));
   if (!open.length) return null;
   const fresh = open.filter((l) => !nearAny(l, recent));
   const from = fresh.length ? fresh : open;
@@ -198,13 +201,9 @@ export function injectNewsIntoDeal(base, entry) {
 }
 
 // ---------- nature rounds (v5.6) ----------
-// From #129 every daily deals one big natural place - a mountain range, desert, sea,
-// strait or peninsula (src/features.js) - in place of one ordinary round. It never
-// takes the news or heritage slot, prefers the slot whose difficulty matches, never
-// repeats within FEATURE_WINDOW days, and is never one whose outline (bounding box)
-// holds another of the day's answers, so a round can't give another away.
+// #129–147 included a nature round every day. From #148 use the year
+// window across all categories and reserve the non-heritage days for nature.
 export const FEATURE_START = 129; // Nov 27, 2026
-export const FEATURE_WINDOW = 150;
 const WANT_DIFF = [1, 1, 2, 3, 3];
 
 export const featureLoc = (f) => (f ? { ...f, country: null, isFeature: true } : null);
@@ -215,14 +214,14 @@ const inBox = (f, l, pad = 1) => {
   return false;
 };
 
-function recentFeatureNames(window, k) {
+function recentFeatureNames(window) {
   const names = new Set();
-  for (const w of window) if (w.n >= k - (FEATURE_WINDOW - 1)) for (const l of w.picks) if (l.isFeature) names.add(l.name);
+  for (const w of window) for (const l of w.picks) if (l.isFeature) names.add(l.name);
   return names;
 }
 
 // Replace one slot of `picks` with a nature round. rng: the day's seeded generator.
-export function injectFeature(picks, rng, recent = new Set()) {
+export function injectFeature(picks, rng, recent = new Set(), features = FEATURES) {
   const fixed = (l) => l.isNews || l.isFamily || tagsFor(l).has('jewish');
   const slots = picks.map((l, i) => i).filter((i) => !fixed(picks[i]));
   if (!slots.length) return picks;
@@ -230,14 +229,18 @@ export function injectFeature(picks, rng, recent = new Set()) {
   const others = picks.filter((_, i) => i !== slot);
   const waterFull = others.filter((l) => tagsFor(l).has('water')).length >= 2;
   const ok = (f) => !recent.has(f.name) && !others.some((l) => inBox(f, l)) &&
-    !(waterFull && tagsFor(f).has('water')) && !others.some((l) => l.name === f.name);
-  const byDiff = FEATURES.filter((f) => f.diff === WANT_DIFF[slot] && ok(f));
-  const pool = byDiff.length ? byDiff : FEATURES.filter(ok);
+    !(waterFull && tagsFor(f).has('water')) && !others.some((l) => samePlace(l, f));
+  const byDiff = features.filter((f) => f.diff === WANT_DIFF[slot] && ok(f));
+  const pool = byDiff.length ? byDiff : features.filter(ok);
   if (!pool.length) return picks;
   const out = picks.slice();
   out[slot] = featureLoc(pool[Math.floor(rng() * pool.length)]);
   return out;
 }
+
+const practiceOnly = blockedNames([...practicePoints, ...practiceFeatures]);
+const heritage = new Set(LOCATIONS.filter(l => tagsFor(l).has('jewish')));
+const dailyFeatures = FEATURES.filter(f => !practiceOnly.has(f.name));
 
 export function dailyPicksFor(n) {
   if (n < NO_REPEAT_START) return pickLocations(n);
@@ -259,11 +262,17 @@ export function dailyPicksFor(n) {
       for (const w of window) {
         if (w.n >= k - (days - 1)) for (const l of w.picks) { exclude.add(l.name); recent.push(l); }
       }
+      const strict = k >= STRICT_START;
+      const blocked = strict ? blockedNames(recent) : null;
+      if (strict) {
+        for (const name of blocked) exclude.add(name);
+        for (const name of practiceOnly) exclude.add(name);
+      }
       // Heritage places leave the general pool (they are dealt only through the
       // schedule below). This must happen BEFORE the proximity starvation guard,
       // or the guard undercounts and pickLocations drops every exclusion.
       if (k >= HERITAGE_SCHEDULE_START) {
-        for (const l of poolForPuzzle(k)) if (tagsFor(l).has('jewish')) exclude.add(l.name);
+        for (const l of poolForPuzzle(k)) if (heritage.has(l)) exclude.add(l.name);
       }
       if (k >= PROXIMITY_START && k < YEAR_WINDOW_START) {
         for (const l of poolForPuzzle(k)) if (!exclude.has(l.name) && nearAny(l, recent)) exclude.add(l.name);
@@ -272,10 +281,14 @@ export function dailyPicksFor(n) {
         // best-effort on top and is skipped (or discarded) whenever it would
         // starve pickLocations into dropping the whole exclusion set.
         const pool = poolForPuzzle(k);
-        if (pool.length - exclude.size >= 140) {
+        // Future news and nature aliases do not consume point slots. Counting
+        // them here could change today's puzzle when tomorrow's news is added.
+        const available = blockedSet => strict ? pool.filter(l => !blockedSet.has(l.name)).length
+          : pool.length - blockedSet.size;
+        if (available(exclude) >= 140) {
           const withProx = new Set(exclude);
           for (const l of pool) if (!withProx.has(l.name) && nearAny(l, recent)) withProx.add(l.name);
-          if (pool.length - withProx.size >= 40) for (const name of withProx) exclude.add(name);
+          if (available(withProx) >= 40) for (const name of withProx) exclude.add(name);
         }
       }
       // Starts Sep 12, 2026: preserve today's already-dealt game and history.
@@ -289,12 +302,15 @@ export function dailyPicksFor(n) {
       if (k >= HERITAGE_SCHEDULE_START) {
         // Heritage places are dealt ONLY through the schedule, so the pool lasts
         // the full no-repeat year instead of draining one-a-day.
-        const reserved = isHeritageDay(k) ? pickHeritage(k, poolForPuzzle(k), window) : null;
-        opts = { ...opts, scheduled: true, reserved };
+        const eligible = strict ? poolForPuzzle(k).filter(l => heritage.has(l) && !practiceOnly.has(l.name)) : poolForPuzzle(k);
+        const reserved = isHeritageDay(k) ? pickHeritage(k, eligible, window, blocked) : null;
+        opts = { ...opts, scheduled: true, reserved, strict };
       }
       picks = pickLocations(k, exclude, opts);
       const news = k >= NEWS_START ? NEWS.find((entry) => entry.pn === k) : null;
-      if (news && (news.force || newsRollFor(k))) {
+      if (news && (news.force || newsRollFor(k)) &&
+          (!strict || (!blocked.has(news.name) && !practiceOnly.has(news.name) &&
+            !PRACTICE_CITIES.some(city => samePlace(city, news))))) {
         const keepsHeritage = (c) => !picks.some((l) => tagsFor(l).has('jewish')) || c.some((l) => tagsFor(l).has('jewish'));
         let candidate = injectNewsIntoDeal(picks, news).picks;
         // A heritage day keeps its heritage slot: steer the news round into
@@ -308,7 +324,11 @@ export function dailyPicksFor(n) {
         }
         if (!balanced || (candidate.filter((l) => tagsFor(l).has('water')).length <= 2 && keepsHeritage(candidate))) picks = candidate;
       }
-      if (k >= FEATURE_START) picks = injectFeature(picks, mulberry32(k * 104729 + 77), recentFeatureNames(window, k));
+      if (strict) {
+        if (!isHeritageDay(k)) picks = injectFeature(picks, mulberry32(k * 104729 + 77), blocked, dailyFeatures);
+      } else if (k >= FEATURE_START) {
+        picks = injectFeature(picks, mulberry32(k * 104729 + 77), recentFeatureNames(window));
+      }
       dailyPickCache.set(k, picks);
       dailyThemeCache.set(k, theme);
     }
@@ -331,24 +351,37 @@ export function practiceSeed() {
   return (Date.now() % 2147483647) ^ Math.floor(Math.random() * 1e9);
 }
 
-// Locations practice games must avoid: today's + the next two dailies
-// (deterministic, so practice can never spoil an upcoming real game), plus
-// anything this device has seen recently in any mode.
-export function practiceExcludeSet() {
-  const exclude = new Set();
-  const today = puzzleNumberForToday();
-  for (let n = today; n <= today + 2; n++) {
-    for (const loc of dailyPicksFor(n)) exclude.add(loc.name);
+// Dedicated practice cities, sourced from the existing offline city tiles.
+// Their row order is permanent because challenge links carry indices.
+export const PRACTICE_CITIES = cities.map(([city, lat, lng, country, continent, population]) => ({
+  name: city + ', ' + country, lat, lng, country, continent,
+  diff: population >= 700000 ? 1 : population >= 300000 ? 2 : 3,
+  fact: 'Population in the city atlas: ' + population.toLocaleString('en-US') + '.',
+}));
+const practicePool = [...practicePoints, ...PRACTICE_CITIES];
+
+// Migrate the old undated list conservatively. Keep dates, not just 60 names.
+function recentLocations(today) {
+  const stored = loadJSON('recentLocations', []);
+  const entries = Array.isArray(stored) ? stored.map(name => [name, today]) : Object.entries(stored || {});
+  return new Map(entries.filter(([, day]) => today - day <= YEAR_WINDOW));
+}
+
+export function practiceExcludeSet(today = puzzleNumberForToday()) {
+  const exclude = new Set(recentLocations(today).keys());
+  const seen = [...practicePoints, ...practiceFeatures].filter(l => exclude.has(l.name));
+  for (const name of blockedNames(seen)) exclude.add(name);
+  // Some practice-only places were in the shared pool before the switch.
+  for (let n = Math.max(1, today - YEAR_WINDOW); n < STRICT_START; n++) {
+    for (const name of blockedNames(dailyPicksFor(n))) exclude.add(name);
   }
-  for (const name of loadJSON('recentLocations', [])) exclude.add(name);
   return exclude;
 }
 
-// Remember what's been dealt on this device (any mode), most recent first.
-export function noteLocationsSeen(names) {
-  const recent = loadJSON('recentLocations', []);
-  const merged = [...new Set([...names, ...recent])].slice(0, 60);
-  saveJSON('recentLocations', merged);
+export function noteLocationsSeen(names, today = puzzleNumberForToday()) {
+  const recent = recentLocations(today);
+  for (const name of names) recent.set(name, today);
+  saveJSON('recentLocations', Object.fromEntries(recent));
 }
 
 // ---------- scoring ----------
@@ -539,11 +572,14 @@ export class GameSession {
     this.isPractice = isPractice;
     this.replayOf = opts.replayOf || null;
     this.challenge = opts.challenge || null;
-    // Dailies use the deterministic 30-day no-repeat chain; practice uses the
-    // raw pick with the caller's local exclusions.
-    this.locations = opts.locations ? opts.locations.slice() : (isPractice ? pickLocations(seed, excludeNames) : dailyPicksFor(seed));
-    // Practice games get a nature round too (v5.6), so the new rounds can be tried today.
-    if (isPractice && !opts.locations) this.locations = injectFeature(this.locations, mulberry32(seed * 31 + 5), new Set(excludeNames || []));
+    // A family bonus must never mutate the shared daily cache.
+    this.locations = opts.locations ? opts.locations.slice() : isPractice
+      ? pickLocations(seed, excludeNames, { pool: practicePool, strict: true })
+      : dailyPicksFor(seed).slice();
+    // Use a practice-only nature shape while fresh shapes are available.
+    if (isPractice && !opts.locations) {
+      this.locations = injectFeature(this.locations, mulberry32(seed * 31 + 5), new Set(excludeNames || []), [...practiceFeatures]);
+    }
     this.roundIndex = 0;
     this.results = [];
   }

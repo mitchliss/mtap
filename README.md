@@ -4,7 +4,7 @@ A daily 3D-globe geography guessing game, inspired by the tap-the-map genre but 
 from scratch with original code, data, and design.
 
 Five places a day. Spin the globe, drop a pin, fine-tune it, confirm your guess.
-The closer you are, the more points you score — up to 100 per round, 500 per game.
+The closer you are, the more points you score — up to 100 per round before multipliers, 1,000 per game.
 
 ## The MTap twist: no accidental guesses
 
@@ -35,11 +35,33 @@ rounds 1–2 (easy) **×1**, round 3 (medium) **×2**, rounds 4–5 (hard) **×3
 Perfect game = **1000**.
 
 Everyone in the world gets the same 5 places each day (deterministic date-seeded pick
-from a curated database of ~180 locations). Practice mode deals a random game any time.
+from more than 2,000 locations). Practice draws from its own pool.
 Results, streaks, and stats persist in `localStorage`. Share button copies an emoji
 scorecard to the clipboard. After a game, **Explore the locations** puts numbered
 markers on the globe — spin it, tap a marker (or use ‹ › / arrow keys), and read
 about each place and how close you got.
+
+## Keeping places fresh
+
+Starting with puzzle #148, every daily answer is checked against the previous
+365 puzzles. A name match (ignoring case, accents and punctuation) or a pin
+less than 5 km away blocks the place. A place used on #146 is next eligible
+on #512. Broader spacing of 100 km is a preference. Heritage rounds run four
+days a week and nature rounds three, so neither needs a shorter cooldown.
+Even forced news is subject to the year rule.
+
+Practice draws from a separate selection of curated places and 2,000 cities
+from the existing Wikidata tiles. Practice and family bonus history are kept
+on each device. Explicit replays and challenge links reproduce the requested
+game. If practice runs out of fresh places it offers the archive.
+
+Before changing the deal, preserve the last published puzzle with a new
+fixture in `scripts/capture-deal-oracle.mjs`. Keep all catalogues append-only
+and add a pool tier before expanding the daily list. For practice additions,
+raise the limit in `scripts/build-practice.mjs` and run it to append cities.
+Run `node scripts/validate-news.mjs` before scheduling news and `npm test`
+before publishing. The deployment tests verify frozen puzzles, 1,400 daily
+deals and a full year of practice.
 
 ## Desktop shortcut
 
@@ -135,4 +157,4 @@ public/data/          Natural Earth countries GeoJSON
 
 Append to `src/locations.js`. `country` must match the Natural Earth `NAME` property
 for the right-country bonus to trigger (check `public/data/countries-50m.geojson`).
-`diff` is 1 (famous) to 3 (tricky); each day's game deals difficulties `[1,1,2,2,3]`.
+`diff` is 1 (famous) to 3 (tricky). The target difficulty order is `[1,1,2,3,3]`.

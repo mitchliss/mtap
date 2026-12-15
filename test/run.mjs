@@ -5,7 +5,9 @@ import { execFileSync } from 'node:child_process';
 
 import { NEWS, NEWS_START, newsRollFor } from '../src/news.js';
 import { LOCATIONS } from '../src/locations.js';
-import { dailyPicksFor, isHeritageDay, HERITAGE_SCHEDULE_START, DAILY_HERITAGE_START, HERITAGE_WINDOW, FEATURE_WINDOW, pickLocations, injectNewsIntoDeal, MAX_GAME_SCORE, ROUND_MULTIPLIERS } from '../src/game.js';
+import { placeKey, practicePoints, practiceFeatures, samePlace } from '../src/rotation.js';
+import { biggestMiss, challengeHint } from '../src/scorecard.js';
+import { GameSession, saveJSON, practiceExcludeSet, noteLocationsSeen, dailyPicksFor, isHeritageDay, HERITAGE_SCHEDULE_START, DAILY_HERITAGE_START, pickLocations, injectNewsIntoDeal, MAX_GAME_SCORE, ROUND_MULTIPLIERS } from '../src/game.js';
 import { tagsFor } from '../src/themes.js';
 import { countryAt, distanceKm, prepareCountries } from '../src/geo.js';
 import { K_ROT, basePushedBack, rotationSpeedForAltitude, selectTextureTier, smoothingAlpha, subsolarPoint } from '../src/graphics.js';
@@ -122,10 +124,7 @@ test('no location repeats within any 365-day span from puzzle 48 onward', functi
     for (const p of dailyPicksFor(k)) {
       const prev = lastSeen.get(p.name);
       if (prev !== undefined && k >= 48) {
-        // v4.6: heritage places (dealt daily from #111) have their own window.
-        // v5.6: nature rounds (173 shapes, one a day) have their own window too.
-        const min = p.isFeature ? FEATURE_WINDOW : k >= DAILY_HERITAGE_START && tagsFor(p).has('jewish') ? HERITAGE_WINDOW : 366;
-        assert.ok(k - prev >= min, `${p.name} dealt at #${prev} and again at #${k} (${k - prev} days)`);
+        assert.ok(k - prev >= 366, `${p.name} dealt at #${prev} and again at #${k} (${k - prev} days)`);
       }
       lastSeen.set(p.name, k);
     }
@@ -139,7 +138,7 @@ test('every rolling week from the schedule start has at least 3 Jewish-heritage 
   for (let s = HERITAGE_SCHEDULE_START; s + 6 <= 840; s++) {
     let c = 0;
     for (let k = s; k < s + 7; k++) c += count(k);
-    assert.ok(c >= (s >= DAILY_HERITAGE_START ? 7 : 3), `week starting #${s} has only ${c}`);
+    assert.ok(c >= (s >= 148 ? 4 : s >= DAILY_HERITAGE_START && s + 6 < 148 ? 7 : 3), `week starting #${s} has only ${c}`);
   }
 });
 test('year-window deals stay deterministic and well-formed', () => {
@@ -184,7 +183,7 @@ test('reveal headline names the country the pin landed in', async () => {
   const noCountry = guessRelationship({ lat: 52.52, lng: 13.405 }, target, false, null);
   assert.ok(!noCountry.includes('landed in') && noCountry.includes('of the destination'), noCountry);
 });
-test('immutable deal oracle remains byte-identical through puzzle 43', () => {
+test('immutable deal oracle remains byte-identical through puzzle 147', () => {
   const out = execFileSync(process.execPath, ['scripts/capture-deal-oracle.mjs', '--check'], { cwd: process.cwd(), encoding: 'utf8' });
   assert.match(out, /PASS deal oracle/);
 });
@@ -206,4 +205,87 @@ test('balanced selection prioritizes heritage and handles exhausted heritage poo
     assert.ok(exhausted.every((l) => !tagsFor(l).has('jewish')));
   }
 });
+test('a full year excludes both aliases and close pins in every new deal', () => {
+  const names = new Map(), recent = [];
+  for (let n = 1; n <= 1400; n++) {
+    while (recent.length && recent[0].n < n - 365) recent.shift();
+    const picks = dailyPicksFor(n);
+    assert.equal(picks.length, 5);
+    for (const loc of picks) {
+      const key = placeKey(loc.name);
+      if (n >= 148) {
+        assert.ok(!names.has(key) || n - names.get(key) > 365, loc.name + ' repeated on #' + n);
+        for (const prior of recent) {
+          const p = prior.loc;
+          if (Math.abs(loc.lat - p.lat) > 0.05) continue;
+          assert.ok(distanceKm(loc.lat, loc.lng, p.lat, p.lng) >= 5,
+            loc.name + ' on #' + n + ' overlaps ' + p.name + ' on #' + prior.n);
+        }
+        assert.ok(!practicePoints.has(loc) && ![...practiceFeatures].some(f => f.name === loc.name));
+      }
+      names.set(key, n);
+      recent.push({ n, loc });
+    }
+  }
+});
+
+test('French Quarter on #146 stays protected through #511, including renamed clues', () => {
+  const target = dailyPicksFor(146)[2];
+  assert.equal(target.name, 'New Orleans French Quarter');
+  const nearby = { ...target, name: 'Vieux Carré', lat: target.lat + 0.01 };
+  assert.ok(samePlace(target, nearby));
+  for (let n = 147; n <= 511; n++) assert.ok(!dailyPicksFor(n).some(l => samePlace(l, target)));
+  const errors = validateNewsEntries([{ ...entry, ...nearby, pn: 511, force: true, allowNear: true }], { currentPuzzle: 510 });
+  assert.ok(errors.some(e => e.includes('repeat of #146')));
+});
+
+test('even with fewer than 40 candidates the dealer cannot restore exclusions', () => {
+  const pool = LOCATIONS.slice(0, 20);
+  const blocked = new Set(pool.slice(5).map(l => l.name));
+  const picks = pickLocations(300, blocked, { pool, strict: true });
+  assert.ok(picks.every(l => !blocked.has(l.name)));
+  blocked.add(pool[0].name);
+  assert.throws(() => pickLocations(300, blocked, { pool, strict: true }), /fresh locations/);
+});
+
+test('family bonuses cannot leak into the shared daily cache', () => {
+  const s = new GameSession(146, false);
+  s.appendFamilyRound({ name: 'Example', lat: 0, lng: 0 });
+  assert.equal(s.locations.length, 6);
+  assert.equal(dailyPicksFor(146).length, 5);
+});
+
+test('practice migrates old names, lasts 365 days and deals a year of fresh games', () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: k => store.get(k), setItem: (k,v) => store.set(k,v) };
+  try {
+    saveJSON('recentLocations', ['Legacy']);
+    noteLocationsSeen(['New'], 150);
+    assert.ok(practiceExcludeSet(515).has('Legacy'));
+    assert.ok(practiceExcludeSet(515).has('New'));
+    assert.ok(!practiceExcludeSet(516).has('New'));
+    const seen = new Set();
+    for (let n = 150; n <= 515; n++) {
+      const session = new GameSession(10000 + n, true, practiceExcludeSet(n));
+      const names = session.locations.map(l => l.name);
+      assert.equal(names.length, 5);
+      for (const name of names) {
+        assert.ok(!seen.has(name), name);
+        seen.add(name);
+      }
+      noteLocationsSeen(names, n);
+    }
+  } finally { delete globalThis.localStorage; }
+});
+
+test('challenge targets respect triples, ties and the separate family round', () => {
+  const rival = { name: 'Player', score: 940 };
+  assert.match(challengeHint(rival, 648, 4), /^98%/);
+  assert.match(challengeHint(rival, 640, 4), /tie/);
+  assert.match(challengeHint(rival, 639, 4), /Aim for 939/);
+  assert.equal(challengeHint(rival, 995, 5), '');
+  assert.equal(biggestMiss([{ score: 40 }, { score: 70, multiplier: 3 }, { b: 1, score: 0 }]), 1);
+  assert.equal(biggestMiss([{ score: 100 }]), -1);
+});
+
 if (!process.exitCode) console.log(`PASS all ${passed} Node gates`);
