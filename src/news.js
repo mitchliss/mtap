@@ -1,4 +1,7 @@
 // Append-only scheduled news locations. Entries are committed before their day.
+// From #148, follow CLAUDE.md. Only major world stories with two recent
+// independent international articles qualify. Skip quiet days.
+import { HEADLINE_START, headlineErrors } from './headlines.js';
 import { mulberry32 } from './rng.js';
 
 export const NEWS_START = 44;
@@ -324,6 +327,21 @@ export const NEWS = [
   },
 ];
 
+// Three spaced opportunities per Monday-Sunday week. Choose the Sunday
+// first so the next week can avoid a consecutive Monday without recursion.
+// #147 (Tuesday) is already published. Leave Wednesday free in this week.
+const sunday = monday => mulberry32(monday * 17 + 3)() < 0.4;
 export function newsRollFor(pn) {
-  return mulberry32(pn * 17 + 3)() < 0.40;
+  if (pn < HEADLINE_START) return mulberry32(pn * 17 + 3)() < 0.40;
+  const offset = (pn + 1) % 7; // #1 was a Wednesday
+  const monday = pn - offset;
+  const early = monday > 146 && !sunday(monday - 7) && mulberry32(monday * 31)() < 0.65;
+  const days = early ? [0, 2] : [1, 3];
+  days.push(sunday(monday) ? 6 : early && mulberry32(monday * 41)() < 0.5 ? 4 : 5);
+  return days.includes(offset);
+}
+
+export function newsEligible(entry) {
+  if (entry.pn < HEADLINE_START) return entry.force || newsRollFor(entry.pn);
+  return newsRollFor(entry.pn) && !headlineErrors(entry, NEWS).length;
 }

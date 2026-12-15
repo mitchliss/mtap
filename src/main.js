@@ -9,6 +9,7 @@ import { Experience, renderLiveLines } from './experience.js';
 import { initLensUI, lensLabel } from './lensui.js';
 import { challengeHint, biggestMiss } from './scorecard.js';
 import { describeQuakeRound } from './discovery.js';
+import { headlineLabels } from './headlines.js';
 import { quakeFor } from './quakes.js';
 import { loadFeatureShape, shapeFor, nearestOnShape } from './featureshape.js';
 import { kindChip, promptLabelFor, featureVerdict } from './nature.js';
@@ -391,13 +392,13 @@ function beginRound() {
       hike: '⛰  Pin the hiking landmark',
       airport: '✈  Find this airport',
     }[loc.pack];
-    labelEl.textContent = collectionPrompt || (loc.isFeature ? promptLabelFor(loc) : quakeFor(loc) ? 'Tap where the ground shook…' : loc.isNews ? 'Tap where this is happening…' : loc.prompt ? 'Tap the place this describes…' : 'Tap where you think this is…');
+    labelEl.textContent = collectionPrompt || (loc.isFeature ? promptLabelFor(loc) : quakeFor(loc) ? 'Tap where the ground shook…' : loc.headline ? 'Where did this make headlines?' : loc.isNews ? 'Tap where this is happening…' : loc.prompt ? 'Tap the place this describes…' : 'Tap where you think this is…');
     els.promptCard.classList.remove('family-round');
     const theme = (!session.isPractice || session.replayOf) ? dailyThemeFor(session.replayOf || session.seed) : null;
     const prefix = session.replayOf ? `Replay #${session.replayOf} · ` : '';
     els.promptSub.innerHTML = `${prefix}Round ${session.roundIndex + 1} of ${ROUNDS_PER_GAME}` +
       (mult > 1 ? ` · <span class="mult-chip">×${mult} points</span>` : '') +
-      (loc.isFeature ? `<span class="news-chip nature-chip">${kindChip(loc.kind)}</span>` : quakeFor(loc) ? '<span class="news-chip quake-chip">〰️ Earthquake round</span>' : loc.isNews ? '<span class="news-chip">📰 In the news</span>' : theme ? `<span class="theme-chip">${theme.emoji} ${theme.title}</span>` : '');
+      (loc.isFeature ? `<span class="news-chip nature-chip">${kindChip(loc.kind)}</span>` : quakeFor(loc) ? '<span class="news-chip quake-chip">〰️ Earthquake round</span>' : loc.headline ? `<span class="news-chip">📰 ${headlineLabels[loc.headline.kind]}</span>` : loc.isNews ? '<span class="news-chip">📰 In the news</span>' : theme ? `<span class="theme-chip">${theme.emoji} ${theme.title}</span>` : '');
   }
   els.promptCard.dataset.pack = loc.pack || '';
   const rival = session.challenge || (!session.isPractice && dailyRival());

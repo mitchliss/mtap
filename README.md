@@ -41,6 +41,15 @@ scorecard to the clipboard. After a game, **Explore the locations** puts numbere
 markers on the globe — spin it, tap a marker (or use ‹ › / arrow keys), and read
 about each place and how close you got.
 
+## World headlines
+
+From puzzle #148 the daily publisher checks three spaced days each Monday–Sunday
+week. The days vary. One of the five rounds can feature a major world headline,
+especially an earthquake, flood or volcanic eruption. Two independent international
+reports from the preceding 72 hours are required, including a lead world story.
+After guessing, players can open both reports. When nothing qualifies the regular
+puzzle stands. The [publisher guide](CLAUDE.md) covers selection and validation.
+
 ## Keeping places fresh
 
 Starting with puzzle #148, every daily answer is checked against the previous

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import { NEWS, NEWS_START, newsRollFor } from '../src/news.js';
+import { NEWS, NEWS_START, newsRollFor, newsEligible } from '../src/news.js';
 import { buildChallengePayload, importChallengePayload, visitedPlaces } from '../src/archive.js';
 import { HERITAGE, HIKE, AIRPORT } from '../src/collections.js';
 import { LOCATIONS } from '../src/locations.js';
@@ -13,6 +13,7 @@ import { scoreGuess, GameSession, saveJSON, practiceExcludeSet, noteLocationsSee
 import { tagsFor } from '../src/themes.js';
 import { countryAt, distanceKm, prepareCountries } from '../src/geo.js';
 import { K_ROT, basePushedBack, rotationSpeedForAltitude, selectTextureTier, smoothingAlpha, subsolarPoint } from '../src/graphics.js';
+import { HEADLINE_START, headlineErrors, puzzleStartUtcMs, reportOutlet } from '../src/headlines.js';
 import { validateNewsEntries } from '../scripts/validate-news.mjs';
 
 let passed = 0;
@@ -31,12 +32,29 @@ test('base globe is pushed behind the satellite patch whenever the patch shows (
   assert.equal(basePushedBack(2.9, false), false, 'whole-globe view keeps normal depth');
 });
 
-test('news roll is deterministic and approximately 40% over 1000 days', () => {
-  const a = Array.from({ length: 1000 }, (_, i) => newsRollFor(i + 1));
-  const b = Array.from({ length: 1000 }, (_, i) => newsRollFor(i + 1));
-  assert.deepEqual(a, b);
-  const rate = a.filter(Boolean).length / a.length;
-  assert.ok(rate > 0.36 && rate < 0.44, `rate=${rate}`);
+test('three spaced news opportunities per week, with varying weekdays', () => {
+  const patterns = new Set();
+  let previous = 147;
+  for (let monday = 146; monday < 5000; monday += 7) {
+    const week = Array.from({ length: 7 }, (_, i) => monday + i);
+    const days = week.filter(newsRollFor);
+    assert.deepEqual(week.filter(newsRollFor), days);
+    assert.equal(days.length, 3);
+    patterns.add(days.map(n => n - monday).join());
+    for (const n of days.filter(n => n >= HEADLINE_START)) {
+      assert.ok(n - previous >= 2, 'back-to-back news on #' + n);
+      previous = n;
+    }
+  }
+  assert.ok(patterns.size >= 4);
+});
+
+test('published news passes validation and actually appears in the puzzle', () => {
+  // Committed entries may have aged into the archive.
+  assert.deepEqual(validateNewsEntries(NEWS, { currentPuzzle: 0 }), []);
+  for (const e of NEWS.filter(e => e.pn >= HEADLINE_START)) {
+    assert.ok(dailyPicksFor(e.pn).some(l => l.isNews && l.name === e.name), 'missing headline #' + e.pn);
+  }
 });
 
 let validPn = NEWS_START;
@@ -50,6 +68,39 @@ const entry = {
   pn: validPn, slot: 2, name: 'Validator Test Place', prompt: 'A test event', lat: land.lat, lng: land.lng,
   country: land.country.name, continent: land.country.continent, diff: 2, fact: 'Test fact.', allowNear: true, justification: 'Unit fixture.',
 };
+
+test('only fresh, prominent, independently reported world headlines qualify, even with force', () => {
+  const pn = 149;
+  const hoursAgo = n => new Date(puzzleStartUtcMs(pn) - n * 3600000).toISOString();
+  const headline = {
+    id: 'unit-test-event', kind: 'flood', lead: 'Reuters',
+    impact: 'Synthetic fixture for a major cross-border emergency.',
+    reports: [
+      { url: 'https://www.reuters.com/world/test-article', published: hoursAgo(48) },
+      { url: 'https://www.bbc.com/news/test-article', published: hoursAgo(30) },
+    ],
+  };
+  const candidate = { ...entry, pn, headline, force: true };
+  assert.equal(newsEligible(candidate), true);
+  assert.equal(newsEligible({ ...candidate, pn: 148 }), false);
+  assert.equal(newsEligible({ ...candidate, headline: undefined }), false);
+  for (const patch of [
+    { kind: 'earthquake' }, { kind: 'local' }, { impact: '' }, { lead: 'AP' },
+    { reports: headline.reports.slice(1) },
+    { reports: [{ ...headline.reports[0], published: hoursAgo(73) }, headline.reports[1]] },
+    { reports: [{ ...headline.reports[0], published: hoursAgo(-1) }, headline.reports[1]] },
+    { lead: 'BBC', reports: [{ ...headline.reports[0], url: 'https://bbc.co.uk/news/test-headline' }, headline.reports[1]] },
+  ]) assert.equal(newsEligible({ ...candidate, headline: { ...headline, ...patch } }), false);
+  assert.match(headlineErrors(candidate, [{ ...candidate, pn: 148 }]).join(), /repeated/);
+  for (const url of ['https://www.reuters.com/', 'http://bbc.com/test-story',
+    'https://bbc.com.evil.example/test-article', 'javascript:alert(1)', 'https://user@bbc.com/test-article']) {
+    assert.equal(reportOutlet(url), null);
+  }
+  const quake = { mag: 7.3, usgs: 'us123456', depthKm: 25, time: hoursAgo(60) };
+  const earthquake = { ...candidate, quake, headline: { ...headline, kind: 'earthquake' } };
+  assert.equal(newsEligible(earthquake), true);
+  assert.equal(newsEligible({ ...earthquake, quake: { ...quake, time: hoursAgo(28) } }), false);
+});
 
 test('validator accepts a valid future entry', () => assert.deepEqual(validateNewsEntries([entry], { currentPuzzle: 43 }), []));
 for (const [name, mutate, expected] of [

@@ -1,5 +1,6 @@
 import { countryAt, distanceKm, formatDistance } from './geo.js';
 import { describeNearbyTowns, nearbyTowns, regionAt, relationWithRegions } from './places.js';
+import { reportOutlet } from './headlines.js';
 import { quakeFor } from './quakes.js';
 import { featureResultLine, wikiTitleFor } from './nature.js';
 import { fetchWikiSummary } from './enrich.js';
@@ -201,6 +202,22 @@ export class Experience {
     $('app').classList.add('discovering'); this.globe.resize();
     this.frame(result);
     this.active = false; this.precision(false); visible('aim-tools', false);
+    const sources = $('headline-reports');
+    sources.replaceChildren();
+    for (const report of result.target.headline?.reports || []) {
+      const outlet = reportOutlet(report.url);
+      if (!outlet) continue;
+      const date = new Date(report.published).toLocaleDateString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+      });
+      const link = document.createElement('a');
+      link.href = report.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = `${outlet} · ${date} ↗`;
+      sources.append(link);
+    }
+    visible('headline-reports', !!sources.childElementCount);
     const quake = quakeFor(result.target);
     visible('discovery-quake', !!quake);
     if (quake) {

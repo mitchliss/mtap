@@ -932,6 +932,12 @@ button.end-round-row:hover { background: rgba(77, 163, 255, 0.16); border-color:
 .result-panel #btn-next { position: sticky; bottom: 0; margin-top: 12px; box-shadow: 0 -5px 18px #091629; }
 .discovery-card { text-align: left; border-top: 1px solid var(--panel-border); padding-top: 12px; }
 .discovery-card { display: flex; flex-direction: column; }
+#headline-reports { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+#headline-reports a {
+  flex: 1 1 auto; display: grid; place-items: center; min-height: 40px;
+  padding: 4px 8px; border: 1px solid #80ceff55; border-radius: 10px;
+  background: #21406480; color: #b5e7ff; font-size: .78rem; font-weight: 600;
+}
 #discovery-quake { order: 0; color: #ffd2a3; font-size: .86rem; line-height: 1.45; margin: 0 0 8px; }
 #discovery-quake::before { content: '〰️ '; }
 #discovery-relation { order: 0; }

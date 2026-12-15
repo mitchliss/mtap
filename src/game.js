@@ -8,7 +8,7 @@ import { LOCATIONS } from './locations.js';
 import { distanceKm, countryAt } from './geo.js';
 import { mulberry32, seededShuffle, puzzleNumberForToday, todayKey } from './rng.js';
 import { themeForPuzzle, tagsFor } from './themes.js';
-import { NEWS, NEWS_START, newsRollFor } from './news.js';
+import { NEWS, NEWS_START, newsRollFor, newsEligible } from './news.js';
 import { FEATURES } from './features.js';
 import { featureDistanceKm } from './featureshape.js';
 
@@ -355,7 +355,7 @@ export function dailyPicksFor(n) {
       }
       picks = pickLocations(k, exclude, opts);
       const news = k >= NEWS_START ? NEWS.find((entry) => entry.pn === k) : null;
-      if (news && (news.force || newsRollFor(k)) &&
+      if (news && newsEligible(news) &&
           (!strict || (!blocked.has(news.name) && !practiceOnly.has(news.name) &&
             !PRACTICE_CITIES.some(city => samePlace(city, news))))) {
         const keepsHeritage = (c) => !picks.some((l) => tagsFor(l).has('jewish')) || c.some((l) => tagsFor(l).has('jewish'));
@@ -391,7 +391,7 @@ export function newsDecisionFor(n) {
   const entry = n >= NEWS_START ? NEWS.find((item) => item.pn === n) : null;
   const roll = newsRollFor(n);
   if (!entry) return { pn: n, roll, entry: false, injected: false, reason: 'no-entry' };
-  if (!roll && !entry.force) return { pn: n, roll, entry: true, injected: false, reason: 'off-roll' };
+  if (!newsEligible(entry)) return { pn: n, roll, entry: true, injected: false, reason: roll ? 'headline-policy' : 'off-roll' };
   const pick = dailyPicksFor(n).find((loc) => loc.isNews && loc.name === entry.name);
   return { pn: n, roll, entry: true, injected: !!pick, reason: pick ? 'injected' : 'deal-invariant' };
 }

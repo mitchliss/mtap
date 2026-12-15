@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { HEADLINE_START, headlineErrors, puzzleStartUtcMs } from '../src/headlines.js';
 import { LOCATIONS } from '../src/locations.js';
 import { NEWS, newsRollFor } from '../src/news.js';
 import { YEAR_WINDOW, STRICT_START, samePlace } from '../src/rotation.js';
@@ -21,7 +22,7 @@ export function puzzleNumberInTimeZone(date, timeZone = 'America/New_York') {
 // Earthquake rounds (v5.3): the numbers come straight from the USGS event.
 // { mag, depthKm, time: ISO UTC, usgs: event id } - the quake must have struck in
 // the week before the puzzle's day (an earthquake round is news, not history).
-export function puzzleStartUtcMs(pn) { return Date.UTC(2026, 6, 22) + (pn - 1) * 86400000; }
+export { puzzleStartUtcMs };
 export function quakeErrors(entry) {
   const q = entry.quake, errors = [];
   if (!q || typeof q !== 'object') return ['quake must be an object'];
@@ -57,7 +58,14 @@ export function validateNewsEntries(entries, { now = new Date(), currentPuzzle =
     if (![1, 2, 3].includes(entry.diff)) errors.push(`${at}: diff must be 1, 2, or 3`);
     if (!Number.isFinite(entry.lat) || entry.lat < -90 || entry.lat > 90 || !Number.isFinite(entry.lng) || entry.lng < -180 || entry.lng > 180) errors.push(`${at}: invalid coordinates`);
     if (names.has(entry.name)) errors.push(`${at}: duplicate name`); else names.add(entry.name);
-    if (!newsRollFor(entry.pn) && !entry.force) errors.push(`${at}: off-roll entry requires force`);
+    if (entry.pn >= HEADLINE_START) {
+      if (!newsRollFor(entry.pn)) errors.push(`${at}: off-roll, leave the regular puzzle in place`);
+      for (const error of headlineErrors(entry, entries)) errors.push(`${at}: ${error}`);
+      if (Array.isArray(entry.headline?.reports) && entry.headline.reports.some(r => Date.parse(r?.published) > now.getTime())) {
+        errors.push(`${at}: reports must already be published`);
+      }
+      if (entries[i - 1]?.pn >= entry.pn) errors.push(`${at}: append in puzzle order`);
+    } else if (!newsRollFor(entry.pn) && !entry.force) errors.push(`${at}: off-roll entry requires force`);
     if (entry.allowNear && typeof entry.justification !== 'string') errors.push(`${at}: allowNear requires justification`);
     if (entry.quake !== undefined) for (const e of quakeErrors(entry)) errors.push(`${at}: ${e}`);
     const resolved = Number.isFinite(entry.lat) && Number.isFinite(entry.lng) ? countryAt(entry.lat, entry.lng) : null;
@@ -94,7 +102,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const geojson = JSON.parse(await readFile(path.join(root, 'public', 'data', 'countries-50m.geojson'), 'utf8'));
   prepareCountries(geojson);
   const errors = validateNewsEntries(NEWS);
+  if (!errors.length && NEWS.at(-1)?.pn >= HEADLINE_START && !dailyPicksFor(NEWS.at(-1).pn).some(l => l.isNews)) {
+    errors.push('Headline does not fit the deal. Skip it or choose another qualifying event.');
+  }
   if (errors.length) {
+    console.error('Read CLAUDE.md before scheduling. Never fill a slot with a smaller story.');
     for (const error of errors) console.error(`FAIL ${error}`);
     process.exitCode = 1;
   } else {
