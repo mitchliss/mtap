@@ -4,10 +4,12 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 import { NEWS, NEWS_START, newsRollFor } from '../src/news.js';
+import { buildChallengePayload, importChallengePayload, visitedPlaces } from '../src/archive.js';
+import { HERITAGE, HIKE, AIRPORT } from '../src/collections.js';
 import { LOCATIONS } from '../src/locations.js';
 import { placeKey, practicePoints, practiceFeatures, samePlace } from '../src/rotation.js';
 import { biggestMiss, challengeHint } from '../src/scorecard.js';
-import { GameSession, saveJSON, practiceExcludeSet, noteLocationsSeen, dailyPicksFor, isHeritageDay, HERITAGE_SCHEDULE_START, DAILY_HERITAGE_START, pickLocations, injectNewsIntoDeal, MAX_GAME_SCORE, ROUND_MULTIPLIERS } from '../src/game.js';
+import { scoreGuess, GameSession, saveJSON, practiceExcludeSet, noteLocationsSeen, dailyPicksFor, isHeritageDay, HERITAGE_SCHEDULE_START, DAILY_HERITAGE_START, pickLocations, injectNewsIntoDeal, MAX_GAME_SCORE, ROUND_MULTIPLIERS } from '../src/game.js';
 import { tagsFor } from '../src/themes.js';
 import { countryAt, distanceKm, prepareCountries } from '../src/geo.js';
 import { K_ROT, basePushedBack, rotationSpeedForAltitude, selectTextureTier, smoothingAlpha, subsolarPoint } from '../src/graphics.js';
@@ -138,7 +140,7 @@ test('every rolling week from the schedule start has at least 3 Jewish-heritage 
   for (let s = HERITAGE_SCHEDULE_START; s + 6 <= 840; s++) {
     let c = 0;
     for (let k = s; k < s + 7; k++) c += count(k);
-    assert.ok(c >= (s >= 148 ? 4 : s >= DAILY_HERITAGE_START && s + 6 < 148 ? 7 : 3), `week starting #${s} has only ${c}`);
+    assert.ok(c >= (s >= DAILY_HERITAGE_START ? 7 : 3), `week starting #${s} has only ${c}`);
   }
 });
 test('year-window deals stay deterministic and well-formed', () => {
@@ -286,6 +288,62 @@ test('challenge targets respect triples, ties and the separate family round', ()
   assert.equal(challengeHint(rival, 995, 5), '');
   assert.equal(biggestMiss([{ score: 40 }, { score: 70, multiplier: 3 }, { b: 1, score: 0 }]), 1);
   assert.equal(biggestMiss([{ score: 100 }]), -1);
+});
+
+test('the three world collections have unique named targets, countries and sources', () => {
+  const sites = [...HERITAGE, ...HIKE, ...AIRPORT];
+  assert.deepEqual([HERITAGE.length, HIKE.length, AIRPORT.length], [200, 100, 50]);
+  assert.deepEqual(LOCATIONS.slice(2079, 2429), sites);
+  assert.equal(new Set(LOCATIONS.map(l => l.name)).size, LOCATIONS.length);
+  assert.equal(new Set([...HERITAGE, ...HIKE].map(l => l.wikidata)).size, 300);
+  assert.ok(HERITAGE.every(l => tagsFor(l).has('jewish')));
+  const reclaimed = new Set(['HND', 'PVG', 'ICN', 'SIN', 'SZX', 'HKG', 'DOH']);
+  for (const [i, l] of sites.entries()) {
+    assert.ok(l.wiki && l.fact.length >= 15 && l.fact.length <= 220 && l.country && l.continent, l.name);
+    assert.ok([1, 2, 3].includes(l.diff) && Math.abs(l.lat) <= 90 && Math.abs(l.lng) <= 180);
+    assert.ok(!sites.slice(0, i).some(p => samePlace(l, p)), l.name);
+    const resolved = countryAt(l.lat, l.lng);
+    if (resolved) assert.equal(resolved.name, l.country, l.name);
+    else assert.ok(reclaimed.has(l.code), l.name);
+    if (l.pack !== 'airport') assert.match(l.wikidata, /^Q[0-9]+$/);
+    const result = scoreGuess(l.lat, l.lng, l);
+    assert.equal(result.score, 100);
+    assert.ok(result.countryMatch, l.name);
+  }
+  assert.equal(new Set(AIRPORT.map(l => l.code)).size, 50);
+  for (const [i, l] of AIRPORT.entries()) {
+    assert.equal(l.rank, i + 1);
+    assert.ok(l.prompt.startsWith(l.code) && l.fact.includes('2025'));
+  }
+});
+
+test('each world collection reaches daily play without displacing heritage or nature', () => {
+  const visited = new Set();
+  for (let n = 148; n <= 1400; n++) {
+    const picks = dailyPicksFor(n);
+    assert.ok(picks.some(l => tagsFor(l).has('jewish')), 'heritage missing on #' + n);
+    assert.ok(picks.filter(l => l.pack === 'airport' || l.pack === 'hike').length <= 1);
+    assert.ok(picks.filter(l => tagsFor(l).has('water')).length <= 2);
+    if (![2, 4, 6].includes(n % 7)) assert.ok(!picks.some(l => l.isFeature));
+    for (const l of picks) if (l.pack) visited.add(l.name);
+  }
+  assert.equal(visited.size, 350, 'no permanently shadowed places');
+});
+
+test('collections deduplicate daily pins and challenge links preserve clues', () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: k => store.get(k), setItem: (k,v) => store.set(k,v) };
+  try {
+    const locations = [HERITAGE[0], HIKE[0], AIRPORT[0], HIKE[15], HERITAGE[50]];
+    const session = new GameSession(148, true, null, { locations });
+    for (const l of locations) { session.submitGuess(l.lat, l.lng); session.nextRound(); }
+    const payload = buildChallengePayload('Player', session);
+    assert.deepEqual(importChallengePayload(payload).locations, locations);
+    assert.equal(visitedPlaces().pinned, 0);
+    const rounds = locations.map(l => ({ name: l.name, score: 85 }));
+    saveJSON('history', { 148: { rounds }, 149: { rounds } });
+    assert.deepEqual(visitedPlaces().collections.map(c => c.pinned), [2, 2, 1]);
+  } finally { delete globalThis.localStorage; }
 });
 
 if (!process.exitCode) console.log(`PASS all ${passed} Node gates`);

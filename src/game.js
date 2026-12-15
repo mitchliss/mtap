@@ -3,6 +3,7 @@ import { landmarkBonus } from './landmarks.js';
 
 import { YEAR_WINDOW, STRICT_START, blockedNames, samePlace, practicePoints, practiceFeatures } from './rotation.js';
 import cities from './practice.json' with { type: 'json' };
+import { HERITAGE, HIKE, AIRPORT } from './collections.js';
 import { LOCATIONS } from './locations.js';
 import { distanceKm, countryAt } from './geo.js';
 import { mulberry32, seededShuffle, puzzleNumberForToday, todayKey } from './rng.js';
@@ -41,6 +42,7 @@ const POOL_TIERS = [
   { upToPuzzle: 47, size: 453 }, // through Sep 6, 2026 (v4.1 world pack lands on #48)
   { upToPuzzle: 109, size: 1891 }, // through Nov 7, 2026 (v4.3 heritage pack lands on #110)
   { upToPuzzle: 128, size: 2047 }, // through Nov 26, 2026 (v5.6 military & strategic pack lands on #129)
+  { upToPuzzle: 147, size: 2079 }, // World collections join on #148
 ];
 
 function poolForPuzzle(seed) {
@@ -128,6 +130,8 @@ const YEAR_WINDOW_START = 48;     // puzzle #48 = Sep 7, 2026
 // The exclusion pass covers (days - 1) prior deals, so the year regime passes
 // YEAR_WINDOW + 1 to exclude a full 365 previous days (min repeat gap: 366).
 const windowDaysFor = (k) => (k >= YEAR_WINDOW_START ? YEAR_WINDOW + 1 : NO_REPEAT_WINDOW);
+// Updated only when computing a NEW puzzle, never by an archive read.
+const lastDaily = new Map();
 const dailyPickCache = new Map(); // puzzle number -> picks (avoids re-walking the chain)
 
 // v4.3 (family request: "at least 3 Jewish-related locations each week"). The
@@ -140,10 +144,9 @@ export const HERITAGE_SCHEDULE_START = 110; // Nov 8, 2026
 const HERITAGE_WEEKDAYS = new Set([5, 0, 3]);
 // Published puzzles #111–147 included a heritage round every day.
 export const DAILY_HERITAGE_START = 111; // Nov 9, 2026
-// Spread the smaller pools across the year instead of giving them an exception.
-// Four heritage days and three nature days each week, with daily slots for news.
-export const isHeritageDay = k => k >= STRICT_START ? HERITAGE_WEEKDAYS.has(k % 7) || k % 7 === 1
-  : k >= DAILY_HERITAGE_START || (k >= HERITAGE_SCHEDULE_START && HERITAGE_WEEKDAYS.has(k % 7));
+// The 200 new places make a daily heritage round sustainable for a full year.
+export const isHeritageDay = k => k >= DAILY_HERITAGE_START || (k >= HERITAGE_SCHEDULE_START && HERITAGE_WEEKDAYS.has(k % 7));
+export const isNatureDay = k => k >= FEATURE_START && (k < STRICT_START || [2, 4, 6].includes(k % 7));
 
 // The heritage place for day k: never one dealt inside the no-repeat year
 // (by name — the 100km proximity rule is skipped here, since most heritage
@@ -160,8 +163,12 @@ function pickHeritage(k, pool, window, hardBlock = null) {
   }
   const open = pool.filter((l) => tagsFor(l).has('jewish') && !(hardBlock || blocked).has(l.name));
   if (!open.length) return null;
-  const fresh = open.filter((l) => !nearAny(l, recent));
-  const from = fresh.length ? fresh : open;
+  // Without a turn for the least recently seen places, the distance
+  // preference can keep a whole cluster (e.g. Galilee) out indefinitely.
+  const waiting = hardBlock ? open.filter(l => !lastDaily.has(l.name) || k - lastDaily.get(l.name) > 465) : [];
+  const priority = waiting.length ? waiting : open;
+  const fresh = priority.filter(l => !nearAny(l, recent));
+  const from = fresh.length ? fresh : priority;
   return from[Math.floor(mulberry32(k * 7907 + 101)() * from.length)];
 }
 
@@ -202,7 +209,7 @@ export function injectNewsIntoDeal(base, entry) {
 
 // ---------- nature rounds (v5.6) ----------
 // #129–147 included a nature round every day. From #148 use the year
-// window across all categories and reserve the non-heritage days for nature.
+// window across all categories and schedule nature three times a week.
 export const FEATURE_START = 129; // Nov 27, 2026
 const WANT_DIFF = [1, 1, 2, 3, 3];
 
@@ -222,7 +229,7 @@ function recentFeatureNames(window) {
 
 // Replace one slot of `picks` with a nature round. rng: the day's seeded generator.
 export function injectFeature(picks, rng, recent = new Set(), features = FEATURES) {
-  const fixed = (l) => l.isNews || l.isFamily || tagsFor(l).has('jewish');
+  const fixed = (l) => l.isNews || l.isFamily || l.pack || tagsFor(l).has('jewish');
   const slots = picks.map((l, i) => i).filter((i) => !fixed(picks[i]));
   if (!slots.length) return picks;
   const slot = slots[Math.floor(rng() * slots.length)];
@@ -240,7 +247,42 @@ export function injectFeature(picks, rng, recent = new Set(), features = FEATURE
 
 const practiceOnly = blockedNames([...practicePoints, ...practiceFeatures]);
 const heritage = new Set(LOCATIONS.filter(l => tagsFor(l).has('jewish')));
+// A handful of existing places share a city block with a new landmark.
+// Give the new one a turn before allowing its neighbor to start another year.
+const neighbors = new Map();
+for (const site of [...HERITAGE, ...AIRPORT]) {
+  for (const l of LOCATIONS) {
+    if (!l.pack && Math.abs(l.lat - site.lat) < 0.05 && samePlace(l, site)) neighbors.set(l.name, site.name);
+  }
+}
 const dailyFeatures = FEATURES.filter(f => !practiceOnly.has(f.name));
+
+// Two walks and one airport every eight days fit their pools (at most
+// 92 and 46 slots per 366 days). Reserve these before the nature overlay.
+// Prefer a fresh region and a matching difficulty. No eligible place means
+// the ordinary round survives, never an exception to the annual cooldown.
+function addTravelRound(picks, k, blocked, recent) {
+  const pool = k % 8 === 5 ? AIRPORT : [0, 3].includes(k % 8) ? HIKE : null;
+  if (!pool) return picks;
+  const candidates = seededShuffle(pool.filter(l => !blocked.has(l.name)), mulberry32(k * 617 + 29));
+  const slots = seededShuffle([0, 1, 2, 3, 4], mulberry32(k * 617 + 31))
+    .filter(i => !picks[i].isNews && !heritage.has(picks[i]));
+  const lastMonth = recent.slice(-150);
+  const fresh = candidates.filter(l => !nearAny(l, lastMonth));
+  const waiting = candidates.filter(l => !lastDaily.has(l.name) || k - lastDaily.get(l.name) > 430);
+  for (const choices of [waiting, fresh, candidates]) {
+    for (const match of [true, false]) {
+      for (const i of slots) {
+        const others = picks.filter((_, j) => j !== i);
+        const place = choices.find(l => (!match || l.diff === WANT_DIFF[i]) &&
+          !others.some(p => p.country === l.country) && !nearAny(l, others) &&
+          (!tagsFor(l).has('water') || others.filter(p => tagsFor(p).has('water')).length < 2));
+        if (place) return picks.map((p, j) => j === i ? place : p);
+      }
+    }
+  }
+  return picks;
+}
 
 export function dailyPicksFor(n) {
   if (n < NO_REPEAT_START) return pickLocations(n);
@@ -265,8 +307,13 @@ export function dailyPicksFor(n) {
       const strict = k >= STRICT_START;
       const blocked = strict ? blockedNames(recent) : null;
       if (strict) {
+        for (const [name, site] of neighbors) {
+          if ((lastDaily.get(name) || 0) >= (lastDaily.get(site) || 0)) blocked.add(name);
+        }
         for (const name of blocked) exclude.add(name);
         for (const name of practiceOnly) exclude.add(name);
+        for (const l of HIKE) exclude.add(l.name);
+        for (const l of AIRPORT) exclude.add(l.name);
       }
       // Heritage places leave the general pool (they are dealt only through the
       // schedule below). This must happen BEFORE the proximity starvation guard,
@@ -325,10 +372,12 @@ export function dailyPicksFor(n) {
         if (!balanced || (candidate.filter((l) => tagsFor(l).has('water')).length <= 2 && keepsHeritage(candidate))) picks = candidate;
       }
       if (strict) {
-        if (!isHeritageDay(k)) picks = injectFeature(picks, mulberry32(k * 104729 + 77), blocked, dailyFeatures);
+        picks = addTravelRound(picks, k, blocked, recent);
+        if (isNatureDay(k)) picks = injectFeature(picks, mulberry32(k * 104729 + 77), blocked, dailyFeatures);
       } else if (k >= FEATURE_START) {
         picks = injectFeature(picks, mulberry32(k * 104729 + 77), recentFeatureNames(window));
       }
+      for (const l of picks) lastDaily.set(l.name, k);
       dailyPickCache.set(k, picks);
       dailyThemeCache.set(k, theme);
     }
@@ -403,7 +452,10 @@ export function scoreGuess(guessLat, guessLng, target) {
   const d = target.isFeature ? featureDistanceKm(target, guessLat, guessLng, distanceKm) : distanceKm(guessLat, guessLng, target.lat, target.lng);
   const accuracy = Math.round(Math.max(0, Math.min(100, 100 * Math.exp(-d / DECAY_KM))));
 
-  const guessCountry = countryAt(guessLat, guessLng);
+  // The simplified coast omits parts of reclaimed runways. A precise pin
+  // on a mapped airport still belongs to its country. Never move the pin.
+  const guessCountry = countryAt(guessLat, guessLng) ||
+    (target.pack === 'airport' && d <= 1.5 ? { name: target.country, continent: target.continent } : null);
   let floor = 0;
   let countryMatch = false;
   let continentMatch = false;

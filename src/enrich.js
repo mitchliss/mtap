@@ -23,8 +23,8 @@ export function wikiTitleForLocation(name) {
   return t;
 }
 
-export async function fetchWikiSummary(locationName) {
-  const title = wikiTitleForLocation(locationName);
+export async function fetchWikiSummary(locationName, article = null) {
+  const title = article || wikiTitleForLocation(locationName);
   if (summaryCache.has(title)) return summaryCache.get(title);
   let result = null;
   const controller = new AbortController();

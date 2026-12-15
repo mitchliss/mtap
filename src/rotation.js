@@ -38,4 +38,5 @@ export function blockedNames(recent) {
 // Append-only list indices. Practice has its own supply, so one device's
 // practice history can never alter the shared daily or give away a future clue.
 export const practiceFeatures = new Set(FEATURES.slice(0, 173).filter((_, i) => i % 43 === 9));
-export const practicePoints = new Set(LOCATIONS.slice(0, 2079).filter((_, i) => i % 15 === 8));
+// Las Vegas Strip (#98) shares a cooldown with LAS. Keep both in daily.
+export const practicePoints = new Set(LOCATIONS.slice(0, 2079).filter((_, i) => i % 15 === 8 && i !== 98));

@@ -3,6 +3,7 @@
 // deal (dailyPicksFor), the local history, and the append-only LOCATIONS list
 // (so a location can be shipped in a link as a stable index).
 
+import { HERITAGE, HIKE, AIRPORT } from './collections.js';
 import { LOCATIONS } from './locations.js';
 import { NEWS } from './news.js';
 import { FEATURES } from './features.js';
@@ -84,10 +85,17 @@ export function visitedPlaces() {
   const countries = new Set();
   for (const [name, score] of best) {
     const l = allByName.get(name).loc;
-    dots.push({ lat: l.lat, lng: l.lng, name, score, color: tierColor(score) });
+    dots.push({ pack: l.pack, lat: l.lat, lng: l.lng, name, score, color: tierColor(score) });
     if (l.country) countries.add(l.country);
   }
-  return { dots, pinned: dots.length, total: LOCATIONS.length + NEWS.length, countries: countries.size };
+  const collections = [
+    ['heritage', '✡', 'Heritage', HERITAGE],
+    ['hike', '⛰', 'Hikes', HIKE],
+    ['airport', '✈', 'Airports', AIRPORT],
+  ].map(([key, icon, title, places]) => ({
+    key, icon, title, total: places.length, pinned: places.filter(l => best.has(l.name)).length,
+  }));
+  return { dots, collections, pinned: dots.length, countries: countries.size };
 }
 
 export function tierColor(score) {

@@ -266,7 +266,7 @@ export class Experience {
       miles, enabled: this.options.liveEarth?.() !== false, delayMs: 1100, isCurrent: () => token === this.serial,
     });
     // Family memories stay private: never send their names to Wikipedia.
-    const wiki = result.target.isFamily ? null : await fetchWikiSummary(isFeature ? wikiTitleFor(result.target) : result.target.name);
+    const wiki = result.target.isFamily ? null : await fetchWikiSummary(isFeature ? wikiTitleFor(result.target) : result.target.name, result.target.wiki);
     if (token !== this.serial) return;
     const coords = wiki?.coordinates;
     // A mountain range's article may put its pin anywhere along it: within its outline's
@@ -275,7 +275,7 @@ export class Experience {
     const matched = wiki && (!coords || (isFeature ? nearFeature(coords) : distanceKm(result.target.lat, result.target.lng, coords.lat, coords.lon) < 150));
     const article = matched && wiki.url?.startsWith('https://en.wikipedia.org/') ? wiki.url : null;
     if (article) {
-      visible('result-fact', false);
+      visible('result-fact', !!result.target.pack);
       $('discovery-story').textContent = shortStory(wiki.extract);
       $('discovery-source').href = article; visible('discovery-source', true);
     } else {

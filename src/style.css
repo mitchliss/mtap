@@ -1130,3 +1130,28 @@ html, body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibi
 @media (prefers-reduced-motion: reduce) {
   .tour-layer, .tour-bar, .tour-caption, .tour-title, .tour-vignette, .tour-fade { transition: none; }
 }
+
+/* World collections. The same colors identify each round and its globe filter. */
+[data-pack="heritage"] { --ink: #ccb3ff; }
+[data-pack="hike"] { --ink: #88ebbc; }
+[data-pack="airport"] { --ink: #84d9ff; }
+.prompt-card[data-pack]:not([data-pack=""]) { border-top: 2px solid var(--ink); }
+.prompt-card[data-pack] .prompt-label { color: var(--ink, var(--text-dim)); }
+.prompt-card[data-pack="airport"] .prompt-place { font-size: clamp(1rem, 4vw, 1.3rem); }
+#visited-panel { max-height: 80%; overflow-y: auto; }
+.passport { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+.passport button {
+  color: var(--text); border: 1px solid var(--panel-border); border-radius: 12px;
+  background: linear-gradient(150deg, #253a58, #122340); padding: 6px 4px 10px;
+  display: grid; gap: 2px; font: inherit; cursor: pointer;
+}
+.passport button:hover, .passport button[aria-pressed="true"] {
+  border-color: var(--ink); background: #2a4261;
+}
+.passport span { font-size: 1.6rem; color: var(--ink); line-height: 1.25; }
+.passport strong { font-size: .83rem; }
+.passport small { color: #c3d4ea; font-variant-numeric: tabular-nums; }
+.passport button::after {
+  content: ''; height: 4px; margin: 5px 7px 0; border-radius: 5px;
+  background: linear-gradient(90deg, var(--ink) var(--progress), #abc9f128 0);
+}

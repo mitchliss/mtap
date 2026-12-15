@@ -3,6 +3,8 @@
 // country must match the Natural Earth NAME property so country-floor scoring works.
 // diff: 1 = famous/easy, 2 = medium, 3 = tricky. fact: shown after the round.
 
+import { HERITAGE, HIKE, AIRPORT } from './collections.js';
+
 export const LOCATIONS = [
   // ================= EUROPE =================
   { name: 'Eiffel Tower, Paris', lat: 48.8584, lng: 2.2945, country: 'France', continent: 'Europe', diff: 1, fact: 'Built for the 1889 World\'s Fair, it was meant to stand for only 20 years.' },
@@ -2146,6 +2148,7 @@ export const LOCATIONS = [
   { name: 'Yokosuka naval base, Japan', lat: 35.2925, lng: 139.6650, country: 'Japan', continent: 'Asia', diff: 3, fact: 'Home port of the only US aircraft carrier based outside the United States.' },
   { name: 'Kadena Air Base, Okinawa', lat: 26.3556, lng: 127.7675, country: 'Japan', continent: 'Asia', diff: 3, fact: 'The largest US air base in the Pacific.' },
   { name: 'Yongbyon nuclear complex, North Korea', lat: 39.7950, lng: 125.7550, country: 'North Korea', continent: 'Asia', diff: 3, fact: 'North Korea\'s main nuclear site, where the plutonium for its first bombs was made.' },
+  ...HERITAGE, ...HIKE, ...AIRPORT,
 ];
 
 // Basic sanity: names must be unique (helps avoid duplicate rounds).

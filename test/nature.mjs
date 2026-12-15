@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { FEATURES } from '../src/features.js';
 import { FEATURE_LIST } from '../scripts/feature-list.mjs';
 import { registerShape, shapeFor, nearestOnShape, insideShape, featureDistanceKm, loadFeatureShape } from '../src/featureshape.js';
-import { dailyPicksFor, scoreGuess, FEATURE_START, isHeritageDay, GameSession, featureLoc } from '../src/game.js';
+import { dailyPicksFor, scoreGuess, FEATURE_START, isHeritageDay, isNatureDay, GameSession, featureLoc } from '../src/game.js';
 import { tagsFor } from '../src/themes.js';
 import { LOCATIONS } from '../src/locations.js';
 import { distanceKm, prepareCountries } from '../src/geo.js';
@@ -72,7 +72,7 @@ await test('scoring: anywhere inside is 100; the decay applies to the edge dista
   assert.equal(featureDistanceKm({ id: 'not-loaded', lat: 0, lng: 0, rKm: 900 }, 0, 3, distanceKm), 0);
 });
 
-await test(`daily deals: none before #${FEATURE_START}, then rotating with heritage, never the news/heritage slot`, () => {
+await test(`daily deals: none before #${FEATURE_START}, then alongside heritage, never the news/heritage slot`, () => {
   for (let k = 100; k < FEATURE_START; k++) assert.ok(!dailyPicksFor(k).some((l) => l.isFeature), `#${k}`);
   const seen = new Map();
   for (let k = FEATURE_START; k < FEATURE_START + 400; k++) {
@@ -80,7 +80,7 @@ await test(`daily deals: none before #${FEATURE_START}, then rotating with herit
     const f = picks.filter((l) => l.isFeature);
     assert.equal(picks.length, 5);
     if (isHeritageDay(k)) assert.ok(picks.some((l) => tagsFor(l).has('jewish')), `#${k} keeps its heritage place`);
-    if (k >= 148 && isHeritageDay(k)) assert.equal(f.length, 0);
+    if (!isNatureDay(k)) assert.equal(f.length, 0);
     else assert.equal(f.length, 1, `#${k} has one nature round`);
     if (!f.length) continue;
     const [w, s, e, n] = f[0].bbox;

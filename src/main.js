@@ -386,7 +386,12 @@ function beginRound() {
     els.promptSub.innerHTML = `<span class="mult-chip">×${mult} bonus</span>` +
       (loc.by ? ` · added by ${loc.by.replace(/[<>&]/g, '')}` : '');
   } else {
-    labelEl.textContent = loc.isFeature ? promptLabelFor(loc) : quakeFor(loc) ? 'Tap where the ground shook…' : loc.isNews ? 'Tap where this is happening…' : loc.prompt ? 'Tap the place this describes…' : 'Tap where you think this is…';
+    const collectionPrompt = {
+      heritage: '✡  Jewish heritage',
+      hike: '⛰  Pin the hiking landmark',
+      airport: '✈  Find this airport',
+    }[loc.pack];
+    labelEl.textContent = collectionPrompt || (loc.isFeature ? promptLabelFor(loc) : quakeFor(loc) ? 'Tap where the ground shook…' : loc.isNews ? 'Tap where this is happening…' : loc.prompt ? 'Tap the place this describes…' : 'Tap where you think this is…');
     els.promptCard.classList.remove('family-round');
     const theme = (!session.isPractice || session.replayOf) ? dailyThemeFor(session.replayOf || session.seed) : null;
     const prefix = session.replayOf ? `Replay #${session.replayOf} · ` : '';
@@ -394,6 +399,7 @@ function beginRound() {
       (mult > 1 ? ` · <span class="mult-chip">×${mult} points</span>` : '') +
       (loc.isFeature ? `<span class="news-chip nature-chip">${kindChip(loc.kind)}</span>` : quakeFor(loc) ? '<span class="news-chip quake-chip">〰️ Earthquake round</span>' : loc.isNews ? '<span class="news-chip">📰 In the news</span>' : theme ? `<span class="theme-chip">${theme.emoji} ${theme.title}</span>` : '');
   }
+  els.promptCard.dataset.pack = loc.pack || '';
   const rival = session.challenge || (!session.isPractice && dailyRival());
   $('challenge-pace').textContent = challengeHint(rival, session.totalScore, session.roundIndex);
   if (isLandmark(loc)) els.promptSub.innerHTML += '<br>Landmark precision: +10 within 100 m · +25 within 25 m';
@@ -741,7 +747,7 @@ function buildOverviewItems() {
   let items = null;
   if (session && session.results.length >= ROUNDS_PER_GAME) {
     items = session.results.map((r) => ({
-      lat: r.target.lat, lng: r.target.lng, name: r.target.name, fact: r.target.fact || '', quake: quakeFor(r.target),
+      lat: r.target.lat, lng: r.target.lng, name: r.target.name, wiki: r.target.wiki, fact: r.target.fact || '', quake: quakeFor(r.target),
       guess: r.guess, distanceKm: r.distanceKm,
       score: r.score, points: r.points, multiplier: r.multiplier,
       pinned: r.countryMatch ? null : r.guessCountry ? r.guessCountry.name : null,
@@ -753,7 +759,7 @@ function buildOverviewItems() {
     // Only the 5 standard rounds reconstruct from the daily seed; a stored family
     // bonus round has no seed-derived location, so it's skipped on revisit.
     items = record.rounds.slice(0, locs.length).filter((r) => !r.b).map((r, i) => ({
-      lat: locs[i].lat, lng: locs[i].lng, name: r.name, fact: locs[i].fact || '', quake: quakeFor(locs[i]),
+      lat: locs[i].lat, lng: locs[i].lng, name: r.name, wiki: locs[i].wiki, fact: locs[i].fact || '', quake: quakeFor(locs[i]),
       guess: r.guess || null, distanceKm: r.distanceKm,
       score: r.score, points: r.points != null ? r.points : r.score,
       multiplier: r.multiplier || multiplierForRound(i),
@@ -798,7 +804,7 @@ function selectOverviewIndex(i) {
   // Wikipedia photo + extract, guarded against rapid navigation races.
   hide(els.ovWiki);
   const token = ++ovFetchToken;
-  fetchWikiSummary(item.name).then((wiki) => {
+  fetchWikiSummary(item.name, item.wiki).then((wiki) => {
     if (token !== ovFetchToken || !wiki) return;
     els.ovWikiExtract.textContent = wiki.extract;
     if (wiki.thumbnail) {
@@ -1501,24 +1507,48 @@ function openArchive() {
 
 // ---------- visited globe ----------
 
+let visitedReturn;
 function enterVisited() {
   const v = visitedPlaces();
-  if (!v.pinned) { toast('Play a game first — then your globe lights up 🌍'); return; }
+  visitedReturn = els.endScreen.classList.contains('hidden') ? els.startScreen : els.endScreen;
   hide(els.startScreen);
   hide(els.endScreen);
   globe.setAutoRotate(true);
   globe.setInteractive(false);
   globe.clearResults();
   globe.clearPin();
-  globe.showVisited(v.dots);
-  els.visitedStats.innerHTML = `You've pinned <b>${v.pinned}</b> of ${v.total} places · <b>${v.countries}</b> countries`;
+  const passport = $('passport');
+  passport.replaceChildren();
+  let selected = null;
+  const display = collection => {
+    selected = collection;
+    globe.showVisited(collection ? v.dots.filter(d => d.pack === collection.key) : v.dots);
+    els.visitedStats.textContent = collection
+      ? collection.pinned ? `${collection.title} · ${collection.total - collection.pinned} left to collect` : `No ${collection.title.toLowerCase()} pins yet`
+      : v.pinned ? `${v.pinned} places · ${v.countries} countries and territories` : 'Play a daily game to collect your first pins';
+    for (const b of passport.children) b.setAttribute('aria-pressed', String(b.dataset.pack === collection?.key));
+  };
+  for (const c of v.collections) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.pack = c.key;
+    b.title = 'Show only ' + c.title.toLowerCase() + ' pins. Tap again to show all.';
+    b.innerHTML = '<span aria-hidden="true"></span><strong></strong><small></small>';
+    b.querySelector('span').textContent = c.icon;
+    b.querySelector('strong').textContent = c.title;
+    b.querySelector('small').textContent = c.pinned + ' / ' + c.total;
+    b.style.setProperty('--progress', (100 * c.pinned / c.total) + '%');
+    b.addEventListener('click', () => display(selected === c ? null : c));
+    passport.appendChild(b);
+  }
+  display(null);
   show(els.visitedPanel);
 }
 
 function exitVisited() {
   hide(els.visitedPanel);
   globe.clearOverview();
-  show(els.startScreen);
+  show(visitedReturn);
   globe.setAutoRotate(settings.autoRotate);
 }
 
@@ -1649,6 +1679,7 @@ async function boot() {
   els.btnArchive.addEventListener('click', openArchive);
   els.btnEndArchive.addEventListener('click', openArchive);
   els.btnGlobe.addEventListener('click', enterVisited);
+  $('btn-passport').addEventListener('click', enterVisited);
   els.visitedBack.addEventListener('click', exitVisited);
   els.btnPlayPractice.addEventListener('click', () => startGame(true));
   els.btnExplore.addEventListener('click', () => enterOverview(0));

@@ -46,9 +46,15 @@ about each place and how close you got.
 Starting with puzzle #148, every daily answer is checked against the previous
 365 puzzles. A name match (ignoring case, accents and punctuation) or a pin
 less than 5 km away blocks the place. A place used on #146 is next eligible
-on #512. Broader spacing of 100 km is a preference. Heritage rounds run four
-days a week and nature rounds three, so neither needs a shorter cooldown.
+on #512. Broader spacing of 100 km is a preference. The expanded catalogue supports
+a daily Jewish heritage round plus three nature rounds each week. Every
+eight puzzles there are two hiking slots and one airport slot. If a special
+slot has no eligible answer, a fresh ordinary place stays in the game.
 Even forced news is subject to the year rule.
+
+**My globe & collections** tracks places from the three new sets in
+[World collections](docs/collections.md). Choose one to see only those
+pins. Select it again to return to the full globe.
 
 Practice draws from a separate selection of curated places and 2,000 cities
 from the existing Wikidata tiles. Practice and family bonus history are kept

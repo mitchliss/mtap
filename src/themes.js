@@ -41,7 +41,7 @@ export function tagsFor(loc) {
   for (const [tag, ranges] of Object.entries(RANGES)) {
     if (i !== undefined && ranges.some(([a, b]) => i >= a && i <= b)) tags.add(tag);
   }
-  if (loc.country === 'Israel') tags.add('jewish');
+  if (loc.pack === 'heritage' || loc.country === 'Israel') tags.add('jewish');
   for (const [tag, re] of Object.entries(RULES)) if (re.test(loc.name)) tags.add(tag);
   return tags;
 }
