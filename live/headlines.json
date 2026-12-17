@@ -1,6 +1,39 @@
 {
-  "updated": "2026-12-15T10:15:00Z",
+  "updated": "2026-12-17T10:20:00Z",
   "pins": [
+    {
+      "id": "djibouti-tanker-2026-12-16",
+      "lat": 11.95,
+      "lng": 43.55,
+      "place": "Gulf of Aden off Djibouti",
+      "title": "Tanker reported sunk after projectile strike off Djibouti",
+      "summary": "UKMTO said a tanker about 33 nautical miles northeast of Djibouti sank after being hit by an unidentified projectile. No group has claimed it; position approximate.",
+      "kind": "military",
+      "time": "2026-12-16T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/16/iran-war-live-tehran-moves-to-break-the-blockade-as-orders-go-out"
+    },
+    {
+      "id": "hormuz-blockade-2026-12-16",
+      "lat": 26.57,
+      "lng": 56.25,
+      "place": "Strait of Hormuz",
+      "title": "Iran says it has begun to break US naval blockade",
+      "summary": "Iran said it has started acting against the US naval blockade of its southern ports, and an Iranian official threatened preemptive operations against US vessels in the strait.",
+      "kind": "military",
+      "time": "2026-12-16T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/2026/12/16/iran-says-it-has-begun-to-break-the-us-naval-blockade-what-are-its-options"
+    },
+    {
+      "id": "hormuz-tankers-2026-12-16",
+      "lat": 26.57,
+      "lng": 56.25,
+      "place": "Strait of Hormuz",
+      "title": "Iran claims four oil tankers exploded in Strait of Hormuz",
+      "summary": "Iran claimed four oil tankers exploded in the strait; Al Jazeera relayed the claim, which was not independently confirmed.",
+      "kind": "military",
+      "time": "2026-12-16T06:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/16/iran-war-live-tehran-moves-to-break-the-blockade-as-orders-go-out"
+    },
     {
       "id": "hormuz-qatari-ship-2026-12-15",
       "lat": 26.57,
@@ -55,39 +88,6 @@
       "kind": "military",
       "time": "2026-12-14T12:00:00Z",
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/15/iran-war-live-rezaei-threatens-to-hit-any-location-used-for-us-attacks"
-    },
-    {
-      "id": "riyadh-drone-2026-12-13",
-      "lat": 24.71,
-      "lng": 46.68,
-      "place": "Riyadh, Saudi Arabia",
-      "title": "Saudi-led coalition says it downed Houthi drone aimed at Riyadh",
-      "summary": "Al Jazeera reported the coalition intercepted a Houthi drone targeting the Saudi capital, the latest in a run of Houthi attacks on Riyadh.",
-      "kind": "military",
-      "time": "2026-12-13T06:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/13/iran-war-live-tehran-says-air-defences-rebuilt-israel-kills-9-in-gaza"
-    },
-    {
-      "id": "aden-drone-2026-12-13",
-      "lat": 12.78,
-      "lng": 45.04,
-      "place": "Aden, Yemen",
-      "title": "Yemen government reports Houthi drone attack on Aden",
-      "summary": "Yemen's internationally recognised government reported a Houthi drone attack on Aden, according to Al Jazeera's live coverage.",
-      "kind": "conflict",
-      "time": "2026-12-13T06:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/13/iran-war-live-tehran-says-air-defences-rebuilt-israel-kills-9-in-gaza"
-    },
-    {
-      "id": "beirut-protests-2026-12-12",
-      "lat": 33.89,
-      "lng": 35.5,
-      "place": "Beirut, Lebanon",
-      "title": "Hezbollah supporters rally in central Beirut on 12th day of protests",
-      "summary": "Several hundred supporters waved Hezbollah and allied flags in central Beirut as the army increased security around the capital, Al Jazeera reported.",
-      "kind": "politics",
-      "time": "2026-12-12T12:00:00Z",
-      "source": "https://aljazeera.com/news/2026/12/12/hezbollah-supporters-close-beirut-roads-overnight-before-planned-march"
     }
   ]
 }
