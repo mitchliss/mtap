@@ -1,6 +1,17 @@
 {
-  "updated": "2026-12-17T10:20:00Z",
+  "updated": "2026-12-18T10:15:00Z",
   "pins": [
+    {
+      "id": "hormuz-tankers-2026-12-17",
+      "lat": 26.57,
+      "lng": 56.25,
+      "place": "Strait of Hormuz",
+      "title": "At least six tankers reported hit near Hormuz as IRGC announces 'new phase'",
+      "summary": "Euronews reported at least six tankers attacked in and around the strait on Wednesday and Thursday; the IRGC announced a new phase of control over shipping. Details not independently confirmed.",
+      "kind": "military",
+      "time": "2026-12-17T12:00:00Z",
+      "source": "https://www.euronews.com/2026/12/18/at-least-six-tankers-hit-near-hormuz-as-irgc-announces-new-phase-of-control"
+    },
     {
       "id": "djibouti-tanker-2026-12-16",
       "lat": 11.95,
@@ -33,61 +44,6 @@
       "kind": "military",
       "time": "2026-12-16T06:00:00Z",
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/16/iran-war-live-tehran-moves-to-break-the-blockade-as-orders-go-out"
-    },
-    {
-      "id": "hormuz-qatari-ship-2026-12-15",
-      "lat": 26.57,
-      "lng": 56.25,
-      "place": "Strait of Hormuz",
-      "title": "Qatari ship reported hit in Strait of Hormuz",
-      "summary": "Al Jazeera's live coverage reported that a Qatari ship was hit in the Strait of Hormuz; details of the attack were not confirmed.",
-      "kind": "military",
-      "time": "2026-12-15T06:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/15/iran-war-live-rezaei-threatens-to-hit-any-location-used-for-us-attacks"
-    },
-    {
-      "id": "riyadh-missile-2026-12-15",
-      "lat": 24.71,
-      "lng": 46.68,
-      "place": "Riyadh, Saudi Arabia",
-      "title": "Houthi missile reported downed near Riyadh",
-      "summary": "Al Jazeera's live coverage reported a Houthi missile was downed near the Saudi capital.",
-      "kind": "military",
-      "time": "2026-12-15T06:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/15/iran-war-live-rezaei-threatens-to-hit-any-location-used-for-us-attacks"
-    },
-    {
-      "id": "hormuz-mines-2026-12-14",
-      "lat": 26.57,
-      "lng": 56.25,
-      "place": "Strait of Hormuz",
-      "title": "Iran says eight tankers hit mines in Strait of Hormuz",
-      "summary": "Iran said eight tankers struck naval mines in and near the strait; Al Jazeera relayed the claim, which was not independently confirmed.",
-      "kind": "military",
-      "time": "2026-12-14T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/14/iran-war-live-araghchi-urges-talks-houthis-fire-four-missiles-at-marib"
-    },
-    {
-      "id": "marib-missiles-2026-12-14",
-      "lat": 15.46,
-      "lng": 45.32,
-      "place": "Marib, Yemen",
-      "title": "Houthis reported firing four missiles at Marib",
-      "summary": "Al Jazeera's live coverage reported Houthi missile fire on the government-held city of Marib in central Yemen.",
-      "kind": "conflict",
-      "time": "2026-12-14T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/14/iran-war-live-araghchi-urges-talks-houthis-fire-four-missiles-at-marib"
-    },
-    {
-      "id": "kuwait-airbase-2026-12-14",
-      "lat": 29.34,
-      "lng": 47.52,
-      "place": "Kuwait",
-      "title": "Iran claims drone attack on Kuwaiti airbase; Kuwait condemns",
-      "summary": "Iran claimed a drone attack on an airbase in Kuwait, and Kuwait's foreign ministry condemned repeated Iranian attacks. Base location not specified; pin is approximate.",
-      "kind": "military",
-      "time": "2026-12-14T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/15/iran-war-live-rezaei-threatens-to-hit-any-location-used-for-us-attacks"
     }
   ]
 }
