@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-18T10:15:00Z",
+  "updated": "2026-12-19T10:20:00Z",
   "pins": [
+    {
+      "id": "hormuz-eight-tankers-2026-12-18",
+      "lat": 26.57,
+      "lng": 56.25,
+      "place": "Strait of Hormuz",
+      "title": "Eight oil tankers reported hit in Hormuz in record single-day toll; IRGC says two on fire",
+      "summary": "Al Jazeera's live coverage of the Iran war headlined a record single-day toll of tankers hit in the strait on Dec 18, with the IRGC saying two were on fire. Details not independently confirmed.",
+      "kind": "military",
+      "time": "2026-12-18T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/18/iran-war-live-eight-oil-tankers-hit-in-hormuz-in-record-single-day-toll"
+    },
+    {
+      "id": "jazan-power-2026-12-17",
+      "lat": 16.89,
+      "lng": 42.55,
+      "place": "Jazan region, Saudi Arabia",
+      "title": "Houthi strike on Jazan power plant disrupts electricity, Saudi authorities say",
+      "summary": "Saudi authorities said a Houthi attack on a power plant in the Jazan region cut power to a limited number of customers; no casualties were reported and supply was largely restored.",
+      "kind": "military",
+      "time": "2026-12-17T12:00:00Z",
+      "source": "https://www.thenationalnews.com/news/gulf/2026/12/17/houthi-attack-disrupts-power-supplies-in-saudi-arabias-jazan-region/"
+    },
     {
       "id": "hormuz-tankers-2026-12-17",
       "lat": 26.57,
@@ -33,17 +55,6 @@
       "kind": "military",
       "time": "2026-12-16T12:00:00Z",
       "source": "https://www.aljazeera.com/news/2026/12/16/iran-says-it-has-begun-to-break-the-us-naval-blockade-what-are-its-options"
-    },
-    {
-      "id": "hormuz-tankers-2026-12-16",
-      "lat": 26.57,
-      "lng": 56.25,
-      "place": "Strait of Hormuz",
-      "title": "Iran claims four oil tankers exploded in Strait of Hormuz",
-      "summary": "Iran claimed four oil tankers exploded in the strait; Al Jazeera relayed the claim, which was not independently confirmed.",
-      "kind": "military",
-      "time": "2026-12-16T06:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/16/iran-war-live-tehran-moves-to-break-the-blockade-as-orders-go-out"
     }
   ]
 }
