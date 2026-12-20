@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-19T10:20:00Z",
+  "updated": "2026-12-20T10:15:00Z",
   "pins": [
+    {
+      "id": "sanaa-strikes-2026-12-19",
+      "lat": 15.45,
+      "lng": 44.2,
+      "place": "North of Sanaa, Yemen",
+      "title": "Saudi-led strikes reported north of Sanaa as Houthis warn Saudi Red Sea ports",
+      "summary": "Houthi authorities said Saudi aircraft hit a road and gas station north of Sanaa; the coalition did not acknowledge Sanaa strikes. Houthis told Saudi Red Sea ports to evacuate. Unverified.",
+      "kind": "conflict",
+      "time": "2026-12-19T12:00:00Z",
+      "source": "https://www.geo.tv/latest/695767-houthis-say-saudi-strikes-kill-10-in-sanaa-as-yemen-conflict-escalates"
+    },
+    {
+      "id": "ras-isa-2026-12-19",
+      "lat": 15.22,
+      "lng": 42.65,
+      "place": "Ras Isa port, Yemen",
+      "title": "Saudi-led coalition says it struck storage facilities at Houthi-held Ras Isa port",
+      "summary": "The coalition said it hit facilities at the Red Sea port and acted against three vessels it accused of smuggling to the Houthis. The Houthis threatened Saudi ports in response.",
+      "kind": "military",
+      "time": "2026-12-19T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/19/iran-war-live-tehran-accuses-us-of-arming-dissidents-seizes-weapons"
+    },
     {
       "id": "hormuz-eight-tankers-2026-12-18",
       "lat": 26.57,
@@ -33,28 +55,6 @@
       "kind": "military",
       "time": "2026-12-17T12:00:00Z",
       "source": "https://www.euronews.com/2026/12/18/at-least-six-tankers-hit-near-hormuz-as-irgc-announces-new-phase-of-control"
-    },
-    {
-      "id": "djibouti-tanker-2026-12-16",
-      "lat": 11.95,
-      "lng": 43.55,
-      "place": "Gulf of Aden off Djibouti",
-      "title": "Tanker reported sunk after projectile strike off Djibouti",
-      "summary": "UKMTO said a tanker about 33 nautical miles northeast of Djibouti sank after being hit by an unidentified projectile. No group has claimed it; position approximate.",
-      "kind": "military",
-      "time": "2026-12-16T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/16/iran-war-live-tehran-moves-to-break-the-blockade-as-orders-go-out"
-    },
-    {
-      "id": "hormuz-blockade-2026-12-16",
-      "lat": 26.57,
-      "lng": 56.25,
-      "place": "Strait of Hormuz",
-      "title": "Iran says it has begun to break US naval blockade",
-      "summary": "Iran said it has started acting against the US naval blockade of its southern ports, and an Iranian official threatened preemptive operations against US vessels in the strait.",
-      "kind": "military",
-      "time": "2026-12-16T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/2026/12/16/iran-says-it-has-begun-to-break-the-us-naval-blockade-what-are-its-options"
     }
   ]
 }
