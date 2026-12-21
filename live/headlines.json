@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-20T10:15:00Z",
+  "updated": "2026-12-21T10:30:00Z",
   "pins": [
+    {
+      "id": "hormuz-ships-hit-2026-12-21",
+      "lat": 26.57,
+      "lng": 56.25,
+      "place": "Strait of Hormuz",
+      "title": "Two more ships reported struck in Hormuz; IRGC says tankers hit mines",
+      "summary": "UKMTO reported a bulk carrier and a tanker hit by unidentified projectiles; Iran said two tankers hit mines. AP could not confirm Iran's account. Fire on the tanker was reported out.",
+      "kind": "military",
+      "time": "2026-12-21T00:00:00Z",
+      "source": "https://www.aljazeera.com/news/2026/12/21/two-more-ships-attacked-in-hormuz-as-iran-remains-defiant"
+    },
+    {
+      "id": "s-lebanon-drone-2026-12-19",
+      "lat": 33.3,
+      "lng": 35.4,
+      "place": "Southern Lebanon",
+      "title": "Israeli drone strike on a car reported in southern Lebanon; IDF says it targeted Hezbollah",
+      "summary": "Lebanese state media reported the strike; the Israeli military said it targeted two Hezbollah members on a motorcycle, which local accounts dispute. Details unverified.",
+      "kind": "conflict",
+      "time": "2026-12-19T12:00:00Z",
+      "source": "https://english.alarabiya.net/News/middle-east/2026/12/19/israeli-strike-kills-two-in-southern-lebanon"
+    },
     {
       "id": "sanaa-strikes-2026-12-19",
       "lat": 15.45,
@@ -33,28 +55,6 @@
       "kind": "military",
       "time": "2026-12-18T12:00:00Z",
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/18/iran-war-live-eight-oil-tankers-hit-in-hormuz-in-record-single-day-toll"
-    },
-    {
-      "id": "jazan-power-2026-12-17",
-      "lat": 16.89,
-      "lng": 42.55,
-      "place": "Jazan region, Saudi Arabia",
-      "title": "Houthi strike on Jazan power plant disrupts electricity, Saudi authorities say",
-      "summary": "Saudi authorities said a Houthi attack on a power plant in the Jazan region cut power to a limited number of customers; no casualties were reported and supply was largely restored.",
-      "kind": "military",
-      "time": "2026-12-17T12:00:00Z",
-      "source": "https://www.thenationalnews.com/news/gulf/2026/12/17/houthi-attack-disrupts-power-supplies-in-saudi-arabias-jazan-region/"
-    },
-    {
-      "id": "hormuz-tankers-2026-12-17",
-      "lat": 26.57,
-      "lng": 56.25,
-      "place": "Strait of Hormuz",
-      "title": "At least six tankers reported hit near Hormuz as IRGC announces 'new phase'",
-      "summary": "Euronews reported at least six tankers attacked in and around the strait on Wednesday and Thursday; the IRGC announced a new phase of control over shipping. Details not independently confirmed.",
-      "kind": "military",
-      "time": "2026-12-17T12:00:00Z",
-      "source": "https://www.euronews.com/2026/12/18/at-least-six-tankers-hit-near-hormuz-as-irgc-announces-new-phase-of-control"
     }
   ]
 }
