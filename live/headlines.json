@@ -1,6 +1,17 @@
 {
-  "updated": "2026-12-21T10:30:00Z",
+  "updated": "2026-12-22T10:04:47Z",
   "pins": [
+    {
+      "id": "ali-al-salem-2026-12-22",
+      "lat": 29.35,
+      "lng": 47.52,
+      "place": "Ali al-Salem Air Base, Kuwait",
+      "title": "IRGC claims attack on Patriot air defence at Ali al-Salem Air Base in Kuwait",
+      "summary": "Iran's Revolutionary Guard claimed it targeted a Patriot system at the base. The claim is Iranian and not independently confirmed in the source reviewed.",
+      "kind": "military",
+      "time": "2026-12-22T09:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/22/iran-war-live-irgc-claims-kuwait-attack-3-iranians-killed-in-iraq-strike"
+    },
     {
       "id": "hormuz-ships-hit-2026-12-21",
       "lat": 26.57,
@@ -44,17 +55,6 @@
       "kind": "military",
       "time": "2026-12-19T12:00:00Z",
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/19/iran-war-live-tehran-accuses-us-of-arming-dissidents-seizes-weapons"
-    },
-    {
-      "id": "hormuz-eight-tankers-2026-12-18",
-      "lat": 26.57,
-      "lng": 56.25,
-      "place": "Strait of Hormuz",
-      "title": "Eight oil tankers reported hit in Hormuz in record single-day toll; IRGC says two on fire",
-      "summary": "Al Jazeera's live coverage of the Iran war headlined a record single-day toll of tankers hit in the strait on Dec 18, with the IRGC saying two were on fire. Details not independently confirmed.",
-      "kind": "military",
-      "time": "2026-12-18T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/18/iran-war-live-eight-oil-tankers-hit-in-hormuz-in-record-single-day-toll"
     }
   ]
 }
