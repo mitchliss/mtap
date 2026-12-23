@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-22T10:04:47Z",
+  "updated": "2026-12-23T10:06:00Z",
   "pins": [
+    {
+      "id": "hormuz-mines-2026-12-23",
+      "lat": 26.7,
+      "lng": 56.1,
+      "place": "Strait of Hormuz, near Qeshm Island",
+      "title": "IRGC says two escorted tankers hit mines in Hormuz and a US drone was seized near Qeshm",
+      "summary": "Iran's Revolutionary Guard navy said two tankers escorted by US aircraft caught fire after hitting mines on an unauthorised route, and that it seized a US drone south of Qeshm. Iranian claims, unconfirmed.",
+      "kind": "military",
+      "time": "2026-12-23T09:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/23/iran-war-live-irgc-says-four-iranians-killed-in-iraq-attack-vows-response"
+    },
+    {
+      "id": "mar-a-lago-talks-2026-12-22",
+      "lat": 26.68,
+      "lng": -80.04,
+      "place": "Mar-a-Lago, Palm Beach, Florida",
+      "title": "Trump says no immediate plan for new Iran action after talks with Israel's Eisenkot",
+      "summary": "Trump told reporters Washington has no immediate plan for new action against Iran after meeting Israeli leader Gadi Eisenkot in Florida, per Al Jazeera's live coverage.",
+      "kind": "politics",
+      "time": "2026-12-22T21:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/23/iran-war-live-irgc-says-four-iranians-killed-in-iraq-attack-vows-response"
+    },
     {
       "id": "ali-al-salem-2026-12-22",
       "lat": 29.35,
@@ -11,6 +33,17 @@
       "kind": "military",
       "time": "2026-12-22T09:00:00Z",
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/22/iran-war-live-irgc-claims-kuwait-attack-3-iranians-killed-in-iraq-strike"
+    },
+    {
+      "id": "dhi-qar-strike-2026-12-21",
+      "lat": 30.98,
+      "lng": 46.05,
+      "place": "Batha, Dhi Qar, southern Iraq",
+      "title": "Drone strike on a vehicle in southern Iraq reported to hit Kataib Hezbollah commander",
+      "summary": "Iraq's prime minister said a drone hit a vehicle in the south after Axios reported a US strike targeting Iranians. Reports differ on who was killed; the Kataib Hezbollah commander's death is reported.",
+      "kind": "military",
+      "time": "2026-12-21T17:00:00Z",
+      "source": "https://www.al-monitor.com/originals/2026/12/kataeb-hezbollah-commander-3-iranians-killed-iraq-drone-strike"
     },
     {
       "id": "hormuz-ships-hit-2026-12-21",
@@ -24,37 +57,15 @@
       "source": "https://www.aljazeera.com/news/2026/12/21/two-more-ships-attacked-in-hormuz-as-iran-remains-defiant"
     },
     {
-      "id": "s-lebanon-drone-2026-12-19",
-      "lat": 33.3,
-      "lng": 35.4,
-      "place": "Southern Lebanon",
-      "title": "Israeli drone strike on a car reported in southern Lebanon; IDF says it targeted Hezbollah",
-      "summary": "Lebanese state media reported the strike; the Israeli military said it targeted two Hezbollah members on a motorcycle, which local accounts dispute. Details unverified.",
+      "id": "jeddah-lpg-2026-12-20",
+      "lat": 21.49,
+      "lng": 39.19,
+      "place": "Jeddah, Saudi Arabia",
+      "title": "Saudi-led coalition says Houthi drone hit a gas facility in Jeddah",
+      "summary": "The coalition said a Houthi drone struck a liquefied petroleum gas plant in Jeddah. It followed Houthi threats against Saudi Red Sea ports after coalition strikes on Ras Isa.",
       "kind": "conflict",
-      "time": "2026-12-19T12:00:00Z",
-      "source": "https://english.alarabiya.net/News/middle-east/2026/12/19/israeli-strike-kills-two-in-southern-lebanon"
-    },
-    {
-      "id": "sanaa-strikes-2026-12-19",
-      "lat": 15.45,
-      "lng": 44.2,
-      "place": "North of Sanaa, Yemen",
-      "title": "Saudi-led strikes reported north of Sanaa as Houthis warn Saudi Red Sea ports",
-      "summary": "Houthi authorities said Saudi aircraft hit a road and gas station north of Sanaa; the coalition did not acknowledge Sanaa strikes. Houthis told Saudi Red Sea ports to evacuate. Unverified.",
-      "kind": "conflict",
-      "time": "2026-12-19T12:00:00Z",
-      "source": "https://www.geo.tv/latest/695767-houthis-say-saudi-strikes-kill-10-in-sanaa-as-yemen-conflict-escalates"
-    },
-    {
-      "id": "ras-isa-2026-12-19",
-      "lat": 15.22,
-      "lng": 42.65,
-      "place": "Ras Isa port, Yemen",
-      "title": "Saudi-led coalition says it struck storage facilities at Houthi-held Ras Isa port",
-      "summary": "The coalition said it hit facilities at the Red Sea port and acted against three vessels it accused of smuggling to the Houthis. The Houthis threatened Saudi ports in response.",
-      "kind": "military",
-      "time": "2026-12-19T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/19/iran-war-live-tehran-accuses-us-of-arming-dissidents-seizes-weapons"
+      "time": "2026-12-20T12:00:00Z",
+      "source": "https://aljazeera.com/news/2026/12/20/saudi-led-coalition-says-houthi-drone-hits-jeddah-gas-facility"
     }
   ]
 }
