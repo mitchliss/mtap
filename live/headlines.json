@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-23T10:06:00Z",
+  "updated": "2026-12-24T10:15:00Z",
   "pins": [
+    {
+      "id": "hormuz-tankers-2026-12-24",
+      "lat": 26.6,
+      "lng": 56.3,
+      "place": "Strait of Hormuz",
+      "title": "IRGC says three tankers hit in Hormuz and two US drones destroyed; claims unconfirmed",
+      "summary": "Iran's Revolutionary Guard said tankers under US air escort were hit near Hormuz and two US drones destroyed. UKMTO reported two tankers struck by unknown projectiles off Oman. Iranian claims are unconfirmed.",
+      "kind": "military",
+      "time": "2026-12-24T08:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/24/iran-war-live-houthi-drones-target-riyadh-four-tankers-ablaze-in-hormuz"
+    },
+    {
+      "id": "riyadh-drones-2026-12-24",
+      "lat": 24.71,
+      "lng": 46.68,
+      "place": "Riyadh, Saudi Arabia",
+      "title": "Saudi-led coalition says it intercepted four Houthi drones fired toward Riyadh",
+      "summary": "The coalition said four drones launched toward the Riyadh region were destroyed. The Houthis claimed strikes on Riyadh; reports of a hit on a tower there are unconfirmed.",
+      "kind": "conflict",
+      "time": "2026-12-24T08:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/24/iran-war-live-houthi-drones-target-riyadh-four-tankers-ablaze-in-hormuz"
+    },
     {
       "id": "hormuz-mines-2026-12-23",
       "lat": 26.7,
@@ -44,28 +66,6 @@
       "kind": "military",
       "time": "2026-12-21T17:00:00Z",
       "source": "https://www.al-monitor.com/originals/2026/12/kataeb-hezbollah-commander-3-iranians-killed-iraq-drone-strike"
-    },
-    {
-      "id": "hormuz-ships-hit-2026-12-21",
-      "lat": 26.57,
-      "lng": 56.25,
-      "place": "Strait of Hormuz",
-      "title": "Two more ships reported struck in Hormuz; IRGC says tankers hit mines",
-      "summary": "UKMTO reported a bulk carrier and a tanker hit by unidentified projectiles; Iran said two tankers hit mines. AP could not confirm Iran's account. Fire on the tanker was reported out.",
-      "kind": "military",
-      "time": "2026-12-21T00:00:00Z",
-      "source": "https://www.aljazeera.com/news/2026/12/21/two-more-ships-attacked-in-hormuz-as-iran-remains-defiant"
-    },
-    {
-      "id": "jeddah-lpg-2026-12-20",
-      "lat": 21.49,
-      "lng": 39.19,
-      "place": "Jeddah, Saudi Arabia",
-      "title": "Saudi-led coalition says Houthi drone hit a gas facility in Jeddah",
-      "summary": "The coalition said a Houthi drone struck a liquefied petroleum gas plant in Jeddah. It followed Houthi threats against Saudi Red Sea ports after coalition strikes on Ras Isa.",
-      "kind": "conflict",
-      "time": "2026-12-20T12:00:00Z",
-      "source": "https://aljazeera.com/news/2026/12/20/saudi-led-coalition-says-houthi-drone-hits-jeddah-gas-facility"
     }
   ]
 }
