@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T10:15:00Z",
+  "updated": "2026-12-25T10:04:54Z",
   "pins": [
     {
       "id": "hormuz-tankers-2026-12-24",
@@ -24,6 +24,28 @@
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/24/iran-war-live-houthi-drones-target-riyadh-four-tankers-ablaze-in-hormuz"
     },
     {
+      "id": "basra-tankers-2026-12-23",
+      "lat": 29.68,
+      "lng": 48.8,
+      "place": "Off Basra oil port, Iraq",
+      "title": "Drones reported to hit oil tankers near Basra as Iraq reportedly halts oil exports",
+      "summary": "An Iraqi security official said three oil tankers were attacked by drones near Basra port. Counts differ between reports and no party has been named; Iraq reportedly halted exports.",
+      "kind": "conflict",
+      "time": "2026-12-23T12:00:00Z",
+      "source": "https://aljazeera.com/news/2026/12/23/drone-attacks-target-three-oil-tankers-near-basra-iraq-halts-oil-exports"
+    },
+    {
+      "id": "ukraine-barrage-2026-12-23",
+      "lat": 50.45,
+      "lng": 30.52,
+      "place": "Kyiv, Ukraine",
+      "title": "Russia fires large missile and drone barrage at Ukraine before Christmas ceasefire",
+      "summary": "Russia fired missiles and drones at Ukrainian cities, including Kyiv, on the eve of a US-brokered Christmas truce due to start at 00:01 Moscow time on 24 December.",
+      "kind": "conflict",
+      "time": "2026-12-23T12:00:00Z",
+      "source": "https://abcnews.com/Business/wireStory/hourslong-russian-barrage-eve-christmas-ceasefire-kills-17-139145296"
+    },
+    {
       "id": "hormuz-mines-2026-12-23",
       "lat": 26.7,
       "lng": 56.1,
@@ -44,28 +66,6 @@
       "kind": "politics",
       "time": "2026-12-22T21:00:00Z",
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/23/iran-war-live-irgc-says-four-iranians-killed-in-iraq-attack-vows-response"
-    },
-    {
-      "id": "ali-al-salem-2026-12-22",
-      "lat": 29.35,
-      "lng": 47.52,
-      "place": "Ali al-Salem Air Base, Kuwait",
-      "title": "IRGC claims attack on Patriot air defence at Ali al-Salem Air Base in Kuwait",
-      "summary": "Iran's Revolutionary Guard claimed it targeted a Patriot system at the base. The claim is Iranian and not independently confirmed in the source reviewed.",
-      "kind": "military",
-      "time": "2026-12-22T09:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/22/iran-war-live-irgc-claims-kuwait-attack-3-iranians-killed-in-iraq-strike"
-    },
-    {
-      "id": "dhi-qar-strike-2026-12-21",
-      "lat": 30.98,
-      "lng": 46.05,
-      "place": "Batha, Dhi Qar, southern Iraq",
-      "title": "Drone strike on a vehicle in southern Iraq reported to hit Kataib Hezbollah commander",
-      "summary": "Iraq's prime minister said a drone hit a vehicle in the south after Axios reported a US strike targeting Iranians. Reports differ on who was killed; the Kataib Hezbollah commander's death is reported.",
-      "kind": "military",
-      "time": "2026-12-21T17:00:00Z",
-      "source": "https://www.al-monitor.com/originals/2026/12/kataeb-hezbollah-commander-3-iranians-killed-iraq-drone-strike"
     }
   ]
 }
