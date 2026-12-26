@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-25T10:04:54Z",
+  "updated": "2026-12-26T10:05:02Z",
   "pins": [
+    {
+      "id": "ras-isa-strike-2026-12-26",
+      "lat": 14.84,
+      "lng": 42.99,
+      "place": "Ras Isa port, Yemen",
+      "title": "Air strike reported to hit a vessel at Houthi-run Ras Isa port",
+      "summary": "Al Jazeera live coverage reported an air strike on a vessel at the Houthi-run Ras Isa port on Yemen's Red Sea coast. Who carried out the strike was not established in the report headline.",
+      "kind": "military",
+      "time": "2026-12-26T00:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/26/iran-war-live-air-strike-hits-vessel-at-yemens-houthi-run-ras-isa-port"
+    },
+    {
+      "id": "hormuz-mines-dispute-2026-12-25",
+      "lat": 26.6,
+      "lng": 56.3,
+      "place": "Strait of Hormuz",
+      "title": "US says Iran is lying about tankers hitting mines in Hormuz; Iranian claims unconfirmed",
+      "summary": "Iranian state media and the IRGC claimed more tankers caught fire after hitting mines in Hormuz. The US Treasury Secretary called the claim a lie; the mine reports are not independently verified.",
+      "kind": "military",
+      "time": "2026-12-25T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/25/iran-war-live-us-says-iran-lying-about-tankers-hitting-mines-in-hormuz"
+    },
     {
       "id": "hormuz-tankers-2026-12-24",
       "lat": 26.6,
@@ -44,28 +66,6 @@
       "kind": "conflict",
       "time": "2026-12-23T12:00:00Z",
       "source": "https://abcnews.com/Business/wireStory/hourslong-russian-barrage-eve-christmas-ceasefire-kills-17-139145296"
-    },
-    {
-      "id": "hormuz-mines-2026-12-23",
-      "lat": 26.7,
-      "lng": 56.1,
-      "place": "Strait of Hormuz, near Qeshm Island",
-      "title": "IRGC says two escorted tankers hit mines in Hormuz and a US drone was seized near Qeshm",
-      "summary": "Iran's Revolutionary Guard navy said two tankers escorted by US aircraft caught fire after hitting mines on an unauthorised route, and that it seized a US drone south of Qeshm. Iranian claims, unconfirmed.",
-      "kind": "military",
-      "time": "2026-12-23T09:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/23/iran-war-live-irgc-says-four-iranians-killed-in-iraq-attack-vows-response"
-    },
-    {
-      "id": "mar-a-lago-talks-2026-12-22",
-      "lat": 26.68,
-      "lng": -80.04,
-      "place": "Mar-a-Lago, Palm Beach, Florida",
-      "title": "Trump says no immediate plan for new Iran action after talks with Israel's Eisenkot",
-      "summary": "Trump told reporters Washington has no immediate plan for new action against Iran after meeting Israeli leader Gadi Eisenkot in Florida, per Al Jazeera's live coverage.",
-      "kind": "politics",
-      "time": "2026-12-22T21:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/23/iran-war-live-irgc-says-four-iranians-killed-in-iraq-attack-vows-response"
     }
   ]
 }
