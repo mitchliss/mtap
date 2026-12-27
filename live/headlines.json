@@ -1,6 +1,17 @@
 {
-  "updated": "2026-12-26T10:05:02Z",
+  "updated": "2026-12-27T10:10:00Z",
   "pins": [
+    {
+      "id": "beirut-hezbollah-2026-12-27",
+      "lat": 33.83,
+      "lng": 35.5,
+      "place": "South of Beirut, Lebanon",
+      "title": "Israel strike south of Beirut reported to kill Hezbollah chief of staff",
+      "summary": "Al Jazeera reported that Hezbollah confirmed its chief of staff was killed in an Israeli strike south of Beirut. Exact strike location is not given in the headline.",
+      "kind": "military",
+      "time": "2026-12-27T00:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/27/iran-war-live-israel-claims-killing-hezbollah-official-iraq-on-high-alert"
+    },
     {
       "id": "ras-isa-strike-2026-12-26",
       "lat": 14.84,
@@ -22,50 +33,6 @@
       "kind": "military",
       "time": "2026-12-25T12:00:00Z",
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/25/iran-war-live-us-says-iran-lying-about-tankers-hitting-mines-in-hormuz"
-    },
-    {
-      "id": "hormuz-tankers-2026-12-24",
-      "lat": 26.6,
-      "lng": 56.3,
-      "place": "Strait of Hormuz",
-      "title": "IRGC says three tankers hit in Hormuz and two US drones destroyed; claims unconfirmed",
-      "summary": "Iran's Revolutionary Guard said tankers under US air escort were hit near Hormuz and two US drones destroyed. UKMTO reported two tankers struck by unknown projectiles off Oman. Iranian claims are unconfirmed.",
-      "kind": "military",
-      "time": "2026-12-24T08:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/24/iran-war-live-houthi-drones-target-riyadh-four-tankers-ablaze-in-hormuz"
-    },
-    {
-      "id": "riyadh-drones-2026-12-24",
-      "lat": 24.71,
-      "lng": 46.68,
-      "place": "Riyadh, Saudi Arabia",
-      "title": "Saudi-led coalition says it intercepted four Houthi drones fired toward Riyadh",
-      "summary": "The coalition said four drones launched toward the Riyadh region were destroyed. The Houthis claimed strikes on Riyadh; reports of a hit on a tower there are unconfirmed.",
-      "kind": "conflict",
-      "time": "2026-12-24T08:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/24/iran-war-live-houthi-drones-target-riyadh-four-tankers-ablaze-in-hormuz"
-    },
-    {
-      "id": "basra-tankers-2026-12-23",
-      "lat": 29.68,
-      "lng": 48.8,
-      "place": "Off Basra oil port, Iraq",
-      "title": "Drones reported to hit oil tankers near Basra as Iraq reportedly halts oil exports",
-      "summary": "An Iraqi security official said three oil tankers were attacked by drones near Basra port. Counts differ between reports and no party has been named; Iraq reportedly halted exports.",
-      "kind": "conflict",
-      "time": "2026-12-23T12:00:00Z",
-      "source": "https://aljazeera.com/news/2026/12/23/drone-attacks-target-three-oil-tankers-near-basra-iraq-halts-oil-exports"
-    },
-    {
-      "id": "ukraine-barrage-2026-12-23",
-      "lat": 50.45,
-      "lng": 30.52,
-      "place": "Kyiv, Ukraine",
-      "title": "Russia fires large missile and drone barrage at Ukraine before Christmas ceasefire",
-      "summary": "Russia fired missiles and drones at Ukrainian cities, including Kyiv, on the eve of a US-brokered Christmas truce due to start at 00:01 Moscow time on 24 December.",
-      "kind": "conflict",
-      "time": "2026-12-23T12:00:00Z",
-      "source": "https://abcnews.com/Business/wireStory/hourslong-russian-barrage-eve-christmas-ceasefire-kills-17-139145296"
     }
   ]
 }
