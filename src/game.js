@@ -1,3 +1,4 @@
+import { remember } from './remember.js';
 import { landmarkBonus } from './landmarks.js';
 // MarcTap game logic: daily round selection, scoring, persistence, share text.
 
@@ -530,7 +531,9 @@ export function loadJSON(key, fallback) {
 }
 
 export function saveJSON(key, value) {
-  try { localStorage.setItem(LS_PREFIX + key, JSON.stringify(value)); } catch { /* private mode */ }
+  const raw = JSON.stringify(value);
+  remember(key, raw);
+  try { localStorage.setItem(LS_PREFIX + key, raw); } catch { /* private mode */ }
 }
 
 export function loadSettings() {
@@ -567,13 +570,37 @@ export function loadSettings() {
 }
 export function saveSettings(s) { saveJSON('settings', s); }
 
-export function loadHistory() { return loadJSON('history', {}); }
+// Keep legacy numeric keys for the first profile. A second player gets a
+// separate namespace, including on a shared phone. Leaderboard links never
+// write to this store.
+export function profileKey() {
+  const id = (loadJSON('social.active', '') || '').trim().toLowerCase();
+  return id === 'someone' ? '' : id;
+}
+
+export function claimHistory() {
+  const owner = loadJSON('historyOwner', '') || profileKey();
+  if (owner && !loadJSON('historyOwner', '')) saveJSON('historyOwner', owner);
+  return owner;
+}
+
+export function loadHistory() {
+  const history = loadJSON('history', {});
+  const key = profileKey();
+  const prefix = key === claimHistory() ? '' : key + '|';
+  return Object.fromEntries(Object.entries(history)
+    .filter(([id]) => id.startsWith(prefix) && /^\d+$/.test(id.slice(prefix.length)))
+    .map(([id, rec]) => [id.slice(prefix.length), rec]));
+}
 
 export function recordDailyResult(puzzleNumber, rounds, total) {
-  const history = loadHistory();
-  history[puzzleNumber] = { date: todayKey(), total, rounds, gen: DAILY_GENERATION };
+  if (dailyAlreadyPlayed(puzzleNumber)) return loadHistory();
+  const history = loadJSON('history', {});
+  const key = profileKey();
+  const id = key === claimHistory() ? puzzleNumber : key + '|' + puzzleNumber;
+  history[id] = { date: todayKey(), total, rounds, gen: DAILY_GENERATION };
   saveJSON('history', history);
-  return history;
+  return loadHistory();
 }
 
 export function dailyAlreadyPlayed(puzzleNumber) {

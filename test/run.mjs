@@ -397,4 +397,37 @@ test('collections deduplicate daily pins and challenge links preserve clues', ()
   } finally { delete globalThis.localStorage; }
 });
 
+import { dailyAlreadyPlayed, recordDailyResult, loadHistory, DAILY_GENERATION } from '../src/game.js';
+import { getActivePlayer, setActivePlayer, importResultPayload } from '../src/social.js';
+import { mergeRemoteIntoLocal } from '../src/account.js';
+
+test('group links never set identity, and the first daily sticks per player across switches and sync', () => {
+  const storage = new Map();
+  globalThis.localStorage = { getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v) };
+  try {
+    const result = total => ({ total, rounds: [], gen: DAILY_GENERATION });
+    saveJSON('history', { 159: result(920) });
+    importResultPayload({t:'r',n:'David',p:159,s:916});
+    assert.equal(getActivePlayer(), null);
+    setActivePlayer('Mitch');
+    storage.delete('marctap.social.active');
+    assert.equal(getActivePlayer(), 'Mitch');
+    recordDailyResult(159, [], 995);
+    assert.equal(dailyAlreadyPlayed(159).total, 920);
+    setActivePlayer('David');
+    assert.equal(dailyAlreadyPlayed(159), null);
+    recordDailyResult(159, [], 916);
+    setActivePlayer(' MITCH ');
+    mergeRemoteIntoLocal({active:'David',history:{159:result(998),160:result(700),'mitch|158':result(901)}});
+    assert.equal(dailyAlreadyPlayed(159).total,920);
+    assert.equal(dailyAlreadyPlayed(158).total,901);
+    assert.equal(dailyAlreadyPlayed(160),null);
+    setActivePlayer('David');
+    assert.equal(dailyAlreadyPlayed(159).total,916);
+    assert.equal(dailyAlreadyPlayed(160).total,700);
+    assert.equal(loadHistory()[158],undefined);
+    assert.equal(setActivePlayer('Someone'),null);
+  } finally { delete globalThis.localStorage; }
+});
+
 if (!process.exitCode) console.log(`PASS all ${passed} Node gates`);
