@@ -573,9 +573,16 @@ export function saveSettings(s) { saveJSON('settings', s); }
 // Keep legacy numeric keys for the first profile. A second player gets a
 // separate namespace, including on a shared phone. Leaderboard links never
 // write to this store.
+// Apply the same rules to typed names, restored profiles and outgoing scores.
+export function playerName(raw) {
+  if (typeof raw !== 'string') return '';
+  const name = raw.replace(/[\u200b\u2060\ufeff]/g, '').trim().slice(0, 24).trim();
+  if (/^(someone|guest|anonymous)$/i.test(name) || Object.hasOwn(Object.prototype, name.toLowerCase())) return '';
+  return name;
+}
+
 export function profileKey() {
-  const id = (loadJSON('social.active', '') || '').trim().toLowerCase();
-  return id === 'someone' ? '' : id;
+  return playerName(loadJSON('social.active', '')).toLowerCase();
 }
 
 export function claimHistory() {

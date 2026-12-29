@@ -1,3 +1,4 @@
+import { playerName } from './game.js';
 import { restoreMemory } from './remember.js';
 import { isLandmark, precisionTotal, precisionMessage } from './landmarks.js';
 // MarcTap entry point: wires the globe, game logic, and UI together.
@@ -1077,7 +1078,7 @@ function openNameModal(isSwitch, share = null) {
   els.nameTitle.textContent = isSwitch ? 'Who\'s playing now?' : 'Who\'s playing?';
   els.nameInput.value = '';
   els.nameKnown.innerHTML = '';
-  const players = Object.values(getPlayers()).filter((p) => p.isLocal);
+  const players = Object.values(getPlayers()).filter((p) => p.isLocal && playerName(p.name));
   players.forEach((p) => {
     const chip = document.createElement('button');
     chip.className = 'name-chip';
@@ -1101,8 +1102,8 @@ function saveName(raw) {
     location.reload();
     return;
   }
-  if (session && !session.player) { session.player = name; session.owner = profileKey(); }
-  if (card && !card.player) card.player = name;
+  if (session && !playerName(session.player)) { session.player = name; session.owner = profileKey(); }
+  if (card && !playerName(card.player)) card.player = name;
   setShareLabel();
   migrateHistoryToPlayer(name);
   if (pendingShare) {
@@ -1457,13 +1458,13 @@ async function runSync(kind) {
 // ---------- share ----------
 
 function setShareLabel() {
-  const player = card ? card.player : session?.player;
+  const player = playerName(card ? card.player : session?.player);
   els.btnShare.textContent = player ? '💬 Share to group text as ' + player : '💬 Add name & share score';
 }
 
 async function shareScore(copyOnly = false) {
   const pn = card?.pn ?? (session && !session.isPractice ? session.seed : puzzleNumberForToday());
-  const player = card ? card.player : session?.player;
+  const player = playerName(card ? card.player : session?.player);
   if (!player) {
     openNameModal(false, () => shareScore(copyOnly));
     els.nameTitle.textContent = 'What name should go on your score?';
@@ -1759,7 +1760,7 @@ async function boot() {
 
   // If today's daily is already done, let the player know on Play.
   els.btnPlay.addEventListener('click', () => {
-    if (!getActivePlayer() && Object.values(getPlayers()).some(p => p.isLocal)) {
+    if (!getActivePlayer() && Object.values(getPlayers()).some(p => p.isLocal && playerName(p.name))) {
       openNameModal(false);
       return;
     }

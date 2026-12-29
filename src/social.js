@@ -6,7 +6,7 @@
 // Nothing is ever sent to a server and nothing personal lives in the public repo.
 
 import { YEAR_WINDOW, samePlace, placeKey } from './rotation.js';
-import { claimHistory, loadJSON, saveJSON, dailyPicksFor } from './game.js';
+import { playerName, claimHistory, loadJSON, saveJSON, dailyPicksFor } from './game.js';
 import { countryAt } from './geo.js';
 
 // ---------- payload encoding (URL-hash safe) ----------
@@ -45,17 +45,17 @@ export function shareBaseUrl() {
 // ---------- profiles ----------
 
 export function getActivePlayer() {
-  const active = loadJSON('social.active', null);
-  if (active && !/^someone$/i.test(active)) return active;
-  const locals = Object.values(getPlayers()).filter(p => p.isLocal && !/^someone$/i.test(p.name));
+  const active = playerName(loadJSON('social.active', null));
+  if (active) return active;
+  const locals = Object.values(getPlayers()).filter(p => p?.isLocal).map(p => playerName(p.name)).filter(Boolean);
   if (locals.length !== 1) return null;
-  saveJSON('social.active', locals[0].name);
-  return locals[0].name;
+  saveJSON('social.active', locals[0]);
+  return locals[0];
 }
 
 export function setActivePlayer(name) {
-  const clean = String(name || '').trim().slice(0, 24);
-  if (!clean || /^someone$/i.test(clean) || Object.hasOwn(Object.prototype, clean.toLowerCase())) return null;
+  const clean = playerName(name);
+  if (!clean) return null;
   claimHistory();
   saveJSON('social.active', clean);
   claimHistory();

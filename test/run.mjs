@@ -406,6 +406,11 @@ test('group links never set identity, and the first daily sticks per player acro
   globalThis.localStorage = { getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v) };
   try {
     const result = total => ({ total, rounds: [], gen: DAILY_GENERATION });
+    for (const bad of ['  SoMeOnE ', 'Guest', 'Anonymous', '  ', '\u200b', 123]) {
+      saveJSON('social.active', bad);
+      assert.equal(getActivePlayer(), null);
+      assert.equal(setActivePlayer(bad), null);
+    }
     saveJSON('history', { 159: result(920) });
     importResultPayload({t:'r',n:'David',p:159,s:916});
     assert.equal(getActivePlayer(), null);
