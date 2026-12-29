@@ -85,7 +85,7 @@ const els = {
   acctDisabled: $('acct-disabled'), acctSignedOut: $('acct-signedout'), acctSignedIn: $('acct-signedin'),
   acctEmail: $('acct-email'), acctSendLink: $('acct-sendlink'),
   acctEmailLabel: $('acct-email-label'), acctSync: $('acct-sync'), acctSignOut: $('acct-signout'), acctStatus: $('acct-status'),
-  startPlayer: $('start-player'), setPlayerName: $('set-player-name'), btnSwitchPlayer: $('btn-switch-player'),
+  setPlayerName: $('set-player-name'), btnSwitchPlayer: $('btn-switch-player'),
   scoreValue: $('score-value'), puzzleNumber: $('puzzle-number'), puzzleDate: $('puzzle-date'),
   btnHelp: $('btn-help'), btnSettings: $('btn-settings'),
   helpModal: $('help-modal'), settingsModal: $('settings-modal'),
@@ -1020,26 +1020,8 @@ function shareCrewLink() {
 function refreshPlayerUI() {
   const name = getActivePlayer();
   els.setPlayerName.textContent = name || '—';
-  els.startPlayer.innerHTML = '';
-  if (name) {
-    const span = document.createElement('span');
-    span.append('Playing as ');
-    const b = document.createElement('b');
-    b.textContent = name;
-    span.appendChild(b);
-    span.append(' · ');
-    const a = document.createElement('a');
-    a.textContent = 'Switch player';
-    a.addEventListener('click', () => openNameModal(true));
-    span.appendChild(a);
-    els.startPlayer.appendChild(span);
-  } else {
-    const choose = document.createElement('button');
-    choose.className = 'btn ghost small';
-    choose.textContent = 'Choose or remember my name';
-    choose.onclick = () => openNameModal(false);
-    els.startPlayer.appendChild(choose);
-  }
+  $('player-greeting').textContent = name ? `Welcome back, ${name}!` : '';
+  $('change-player').textContent = name ? `Not ${name}? Switch player` : 'Choose player';
   updateDailyButton();
   // Personalized greeting + streak
   const stats = computeStreak();
@@ -1047,14 +1029,8 @@ function refreshPlayerUI() {
     ? stats.played + (stats.played === 1 ? ' daily game' : ' daily games') + ' since ' + shortDate(stats.first)
     : 'No daily games saved here';
   $('history-summary').textContent = (name || 'No player selected') + ' · ' + summary;
-  if (!name) els.startStreak.textContent = '';
-  if (name && stats.played > 0) {
-    els.startStreak.innerHTML = `Welcome back, <b></b>!<br>${summary}<br>🔥 Current streak: <b>${stats.streak}</b> · Best: <b>${stats.best}</b>`;
-    els.startStreak.querySelector('b').textContent = name;
-  } else if (name) {
-    els.startStreak.innerHTML = `Welcome, <b></b>! No daily games saved here yet.`;
-    els.startStreak.querySelector('b').textContent = name;
-  }
+  els.startStreak.textContent = name && stats.played
+    ? `${summary}\n🔥 Current streak: ${stats.streak} · Best: ${stats.best}` : '';
   // Challenge banner: a head-to-head link waiting, else today's leaderboard challenge.
   const c = getChallenge(puzzleNumberForToday());
   if (pendingChallenge) {
@@ -1104,7 +1080,8 @@ function openNameModal(isSwitch, next = null) {
     els.nameKnown.appendChild(chip);
   });
   show(els.nameModal);
-  els.nameInput.focus();
+  if (players.length) els.nameKnown.firstElementChild.focus({ preventScroll: true });
+  else els.nameInput.focus();
 }
 
 function saveName(raw) {
@@ -1477,6 +1454,8 @@ async function runSync(kind) {
 
 function setShareLabel() {
   const player = playerName(card ? card.player : session?.player);
+  $('result-player').hidden = !player;
+  $('result-player').textContent = player ? `Not ${player}? Switch player` : '';
   els.btnShare.textContent = player ? '💬 Share to group text as ' + player : '💬 Add name & share score';
 }
 
@@ -1765,6 +1744,8 @@ async function boot() {
   });
   els.lbFilterAll.addEventListener('click', () => { lbShowCrewOnly = false; renderLeaderboard(); });
   els.lbFilterCrew.addEventListener('click', () => { lbShowCrewOnly = true; renderLeaderboard(); });
+  $('change-player').onclick = () => openNameModal(!!getActivePlayer());
+  $('result-player').onclick = () => openNameModal(true);
   els.btnSwitchPlayer.addEventListener('click', () => { hide(els.settingsModal); openNameModal(true); });
   els.nameSave.addEventListener('click', () => saveName(els.nameInput.value));
   els.nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveName(els.nameInput.value); });

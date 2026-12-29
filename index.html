@@ -142,6 +142,10 @@
         <div class="start-meta">
           <span id="start-puzzle-label">MTap #1 · Jul 22, 2026</span>
         </div>
+        <div id="start-player" class="start-player" aria-live="polite">
+          <strong id="player-greeting"></strong>
+          <button type="button" class="player-switch" id="change-player">Choose player</button>
+        </div>
         <div id="start-theme" class="start-theme hidden"></div>
         <div id="challenge-banner" class="challenge-banner hidden"></div>
         <button id="btn-play" class="btn primary huge" disabled>Loading globe…</button>
@@ -159,7 +163,6 @@
         </div>
         </details>
         <div id="start-streak" class="start-streak"></div>
-        <div id="start-player" class="start-player"></div>
       </div>
     </div>
 
@@ -167,6 +170,7 @@
     <div id="end-screen" class="overlay-screen hidden">
       <div class="end-inner">
         <h2 id="end-title">Game complete!</h2>
+        <button type="button" class="player-switch" id="result-player" hidden></button>
         <div class="end-score">
           <span id="end-score-value">0</span><span class="end-score-max">/1000</span>
         </div>
@@ -223,7 +227,7 @@
       <div class="modal-card name-card">
         <div class="name-emoji">👋</div>
         <h2 id="name-title">Who's playing?</h2>
-        <p class="name-sub">Choose your profile or enter your name to save your games and share your scores.</p>
+        <p class="name-sub">Choose a saved player or enter your name. This browser will remember your choice.</p>
         <input id="name-input" aria-label="First name or nickname" required type="text" maxlength="24" placeholder="Your first name" autocomplete="given-name" />
         <div id="name-known" class="name-known"></div>
         <button id="name-save" class="btn primary big">Save name</button>
@@ -455,7 +459,7 @@
           </div>
         </div>
         <div class="settings-about">
-          MTap v6.5 — built for Marc. Earth imagery and shaded relief: <a href="https://visibleearth.nasa.gov/" target="_blank" rel="noopener">NASA Blue Marble</a> and its topography (public domain). Zoom detail: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a>. Boundaries, states and provinces, and the mountains, deserts and seas of nature rounds: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Towns and populations: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Live Earth: earthquakes from the <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> (public domain), storms and US wildfires from <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> (public domain), wildfires and cyclones from <a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS (EC JRC)</a>, Space Station orbit from <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>, pass prediction and the five lenses from <a href="https://github.com/bilawalsidhu/gods-eye-view" target="_blank" rel="noopener">God&#39;s Eye View</a> (MIT).
+          MTap v6.6 — built for Marc. Earth imagery and shaded relief: <a href="https://visibleearth.nasa.gov/" target="_blank" rel="noopener">NASA Blue Marble</a> and its topography (public domain). Zoom detail: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a>. Boundaries, states and provinces, and the mountains, deserts and seas of nature rounds: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Towns and populations: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Live Earth: earthquakes from the <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> (public domain), storms and US wildfires from <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> (public domain), wildfires and cyclones from <a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS (EC JRC)</a>, Space Station orbit from <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>, pass prediction and the five lenses from <a href="https://github.com/bilawalsidhu/gods-eye-view" target="_blank" rel="noopener">God&#39;s Eye View</a> (MIT).
         </div>
       </div>
     </div>

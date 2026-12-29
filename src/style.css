@@ -286,10 +286,10 @@ button:focus-visible { outline: 2px solid #a6e2ff; outline-offset: 3px; }
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 .start-title { font-size: 3rem; font-weight: 900; letter-spacing: 1px; margin-top: 8px; text-shadow: 0 4px 30px rgba(0,0,0,.6); }
 .start-tag { color: var(--text-dim); margin: 8px 0 4px; font-size: 1.02rem; }
-.start-meta { color: var(--gold); font-size: 0.9rem; margin-bottom: 26px; font-weight: 600; }
+.start-meta { color: var(--gold); font-size: 0.9rem; margin-bottom: 16px; font-weight: 600; }
 #btn-play { display: block; margin: 0 auto 12px; }
 #btn-practice { display: block; margin: 0 auto; }
-.start-streak { margin-top: 22px; color: var(--text-dim); font-size: 0.9rem; }
+.start-streak { white-space: pre-line; line-height: 1.5; margin-top: 16px; color: var(--text-dim); font-size: 0.9rem; }
 
 .end-inner {
   background: var(--panel);
@@ -542,9 +542,14 @@ button.end-round-row:hover { background: rgba(77, 163, 255, 0.16); border-color:
 /* ============ Social: profiles, leaderboard, family places ============ */
 .btn.small { padding: 7px 13px; font-size: 0.82rem; }
 .start-social-row { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
-.start-player { margin-top: 10px; font-size: 0.8rem; color: var(--text-dim); }
-.start-player a { color: var(--accent); cursor: pointer; text-decoration: none; }
-
+.start-player { margin-bottom: 8px; overflow-wrap: anywhere; }
+#player-greeting { display: block; font-size: 1.2rem; }
+.player-switch {
+  background: transparent; color: var(--accent); border: 0; cursor: pointer;
+  font: inherit; font-size: .92rem; font-weight: 600; min-height: 44px;
+  text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere;
+}
+.player-switch:focus-visible { outline: 2px solid var(--accent); border-radius: 6px; }
 .challenge-banner {
   background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(255, 77, 109, 0.16));
   border: 1px solid rgba(251, 191, 36, 0.45);
