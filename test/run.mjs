@@ -481,4 +481,24 @@ test('consolidation keeps each primary and secondary daily separate across brows
   assert.deepEqual(combineDays(phone, 'mitch', {15:r(799)}, ''), phone);
 });
 
+import { performanceReport } from '../src/performance.js';
+
+test('performance compares calendar periods, preserves zero scores and breaks streaks at gaps', () => {
+  const history = Object.fromEntries([[1,300],[2,500],[7,700],[8,0],[9,800],[11,900],[14,900],[15,1000]]
+    .map(([day,total]) => [day, {total,bonus:100}]));
+  const week = performanceReport(history, 14, 7);
+  assert.equal(week.start, 8);
+  assert.equal(week.rows.length, 4);
+  assert.equal(week.average, 650);
+  assert.equal(week.previous, 500);
+  assert.equal(week.best.day, 14);
+  assert.equal(week.longest, 2);
+  const all = performanceReport(history, 14, 0);
+  assert.equal(all.longest, 3);
+  assert.equal(all.rows.length, 7);
+  assert.equal(all.previous, null);
+  assert.equal(performanceReport(history, 30, 7).average, null);
+  assert.equal(performanceReport({}, 14, 30).hasHistory, false);
+});
+
 if (!process.exitCode) console.log(`PASS all ${passed} Node gates`);

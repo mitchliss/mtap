@@ -1164,3 +1164,49 @@ html, body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibi
   content: ''; height: 4px; margin: 5px 7px 0; border-radius: 5px;
   background: linear-gradient(90deg, var(--ink) var(--progress), #abc9f128 0);
 }
+
+/* Player performance */
+#performance {
+  margin: auto; width: min(94vw, 490px); max-height: 91dvh; overflow: auto;
+  color: var(--text); background: linear-gradient(150deg,#172f50,#09162a 70%);
+  border: 1px solid var(--panel-border); border-radius: 22px; padding: 0 18px 18px;
+  box-shadow: var(--shadow); font-variant-numeric: tabular-nums;
+}
+#performance::backdrop { background: #020815c9; backdrop-filter: blur(6px); }
+#performance button { font: inherit; background: transparent; color: inherit; border: 0; cursor: pointer; min-height: 44px; }
+#performance header, .perf-key, .perf-axis, .perf-selection, #perf-rounds li {
+  display: flex; align-items: center; justify-content: space-between;
+}
+#performance header { position: sticky; top: 0; z-index: 2; margin: 0 -18px; padding: 15px 18px; background: #142a48; }
+#performance h2 { font-size: 1.3rem; }
+#perf-name { color: #87d8ff; font-weight: 700; overflow-wrap: anywhere; }
+#performance #perf-close, #performance .perf-selection button { width: 44px; border-radius: 50%; background: #ffffff0d; font-size: 1.5rem; flex-shrink: 0; }
+.perf-ranges, .perf-summary { display: grid; grid-template-columns: repeat(4,1fr); text-align: center; }
+.perf-ranges { background: #040e208c; border-radius: 13px; padding: 3px; font-size: .82rem; }
+#performance .perf-ranges button[aria-pressed=true] { background: #285d96; box-shadow: inset 0 0 0 1px #67bbff80; border-radius: 10px; font-weight: 700; }
+.perf-summary { color: #b7cae6; margin: 18px 0 6px; align-items: center; font-size: .76rem; }
+.perf-summary strong { display: block; font-size: clamp(.96rem,4.6vw,1.22rem); color: white; }
+#perf-best { color: var(--gold); }
+#perf-change, #perf-empty, .perf-note { text-align: center; font-size: .8rem; line-height: 1.45; color: #b7cae6; }
+#perf-empty { padding: 35px 10px; font-size: 1rem; }
+.perf-note { color: #9bafcb; margin-top: 14px; font-size: .75rem; }
+.perf-key { margin: 20px 0 13px; font-size: .82rem; }
+.perf-key span { color: #72e3ca; }
+.perf-key span::before { content: ''; display: inline-block; vertical-align: middle; width: 18px; margin-right: 5px; border-top: 2px dashed; }
+.perf-graph { position: relative; height: clamp(110px,21dvh,190px); margin-left: 38px;
+  background: linear-gradient(#ffffff20 1px,transparent 1px) 0 0 / 100% 50%; border-bottom: 1px solid #ffffff20; }
+.perf-graph span { position: absolute; right: calc(100% + 6px); transform: translateY(-50%); font-size: .7rem; color: #afc1dc; }
+.perf-graph span:nth-child(2) { top: 50%; }
+.perf-graph span:nth-child(3) { top: 100%; }
+#perf-plot { position: absolute; inset: 0; cursor: pointer; }
+#perf-plot i { position: absolute; bottom: 0; transform: translateX(-50%); background: linear-gradient(#70c7ff,#347ad1); min-height: 3px; min-width: 1px; border-radius: 4px 4px 0 0; }
+#perf-plot .selected { background: var(--gold); z-index: 1; min-width: 3px; }
+#perf-mean { position: absolute; width: 100%; border-top: 2px dashed #72e3ca; pointer-events: none; }
+.perf-axis { color: #afc1dc; font-size: .73rem; margin: 6px 0 15px 38px; }
+.perf-selection { background: #ffffff07; border: 1px solid var(--panel-border); padding: 8px; border-radius: 14px; text-align: center; }
+.perf-selection strong { display: block; color: var(--gold); font-size: 1.15rem; }
+.perf-selection small { font-size: .77rem; }
+.perf-selection button:disabled { opacity: .3; }
+#perf-details summary { padding: 13px 0; color: #8bceff; font-size: .9rem; cursor: pointer; }
+#perf-rounds li { border-top: 1px solid var(--panel-border); padding: 8px 0; font-size: .85rem; gap: 10px; overflow-wrap: anywhere; }
+#perf-rounds b { color: var(--gold); flex-shrink: 0; }

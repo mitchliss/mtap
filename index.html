@@ -149,7 +149,7 @@
         <div id="start-theme" class="start-theme hidden"></div>
         <div id="challenge-banner" class="challenge-banner hidden"></div>
         <button id="btn-play" class="btn primary huge" disabled>Loading globe…</button>
-        <p class="guest-note"><button id="restore-score" class="btn ghost small">Restore my games</button></p>
+        <p class="guest-note"><button id="my-performance" class="btn ghost small">My performance</button> <button id="restore-score" class="btn ghost small">Restore my games</button></p>
         <details class="start-more"><summary>More ways to play</summary>
         <button id="btn-introduction" class="btn ghost small">Practice the controls</button>
         <button id="btn-practice" class="btn ghost">🎲 Practice round</button>
@@ -184,6 +184,7 @@
         <div id="end-rounds" class="end-rounds"></div>
         <div class="end-actions">
           <button id="btn-share" class="btn primary big">💬 Share to group text</button>
+          <button id="end-performance" class="btn ghost">My performance</button>
           <button id="copy-score" class="btn ghost">Copy score &amp; link</button>
           <button id="btn-explore" class="btn ghost">🌐 Explore the locations</button>
           <button id="btn-passport" class="btn ghost" title="See the places you’ve collected in daily games">🌍 My globe &amp; collections</button>
@@ -211,6 +212,40 @@
         <div id="archive-list" class="archive-list"></div>
       </div>
     </div>
+
+    <dialog id="performance" aria-labelledby="perf-title">
+      <header>
+        <div><small id="perf-name"></small><h2 id="perf-title">My performance</h2></div>
+        <button type="button" id="perf-close" aria-label="Close performance" autofocus>×</button>
+      </header>
+      <div class="perf-ranges" role="group" aria-label="Time period">
+        <button data-days="7">7 days</button><button data-days="30">30 days</button>
+        <button data-days="90">90 days</button><button data-days="0">All time</button>
+      </div>
+      <p id="perf-empty" role="status"></p>
+      <div id="perf-data">
+        <div class="perf-summary">
+          <div>Average<strong id="perf-average"></strong></div>
+          <div>Played<strong id="perf-games"></strong></div>
+          <button id="perf-best-day" aria-label="Show best game">Best ↗<strong id="perf-best"></strong></button>
+          <div>Best streak<strong id="perf-run"></strong></div>
+        </div>
+        <p id="perf-change" role="status"></p>
+        <div class="perf-key"><b>Daily score</b><span>Average</span></div>
+        <div class="perf-graph" aria-hidden="true">
+          <span>1,000</span><span>500</span><span>0</span>
+          <div id="perf-plot"></div><div id="perf-mean"></div>
+        </div>
+        <div class="perf-axis"><span id="perf-first"></span><span id="perf-last"></span></div>
+        <div class="perf-selection">
+          <button id="perf-prev" aria-label="Earlier game">‹</button>
+          <div aria-live="polite"><small id="perf-date"></small><strong id="perf-score"></strong></div>
+          <button id="perf-next" aria-label="Later game">›</button>
+        </div>
+        <details id="perf-details"><summary>Round breakdown</summary><ol id="perf-rounds"></ol></details>
+      </div>
+      <p class="perf-note">Saved daily games only. Practice, bonus points and missed days are excluded from averages.</p>
+    </dialog>
 
     <!-- ======= Visited globe ======= -->
     <div id="visited-panel" class="overview-panel hidden">
@@ -459,7 +494,7 @@
           </div>
         </div>
         <div class="settings-about">
-          MTap v6.6 — built for Marc. Earth imagery and shaded relief: <a href="https://visibleearth.nasa.gov/" target="_blank" rel="noopener">NASA Blue Marble</a> and its topography (public domain). Zoom detail: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a>. Boundaries, states and provinces, and the mountains, deserts and seas of nature rounds: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Towns and populations: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Live Earth: earthquakes from the <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> (public domain), storms and US wildfires from <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> (public domain), wildfires and cyclones from <a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS (EC JRC)</a>, Space Station orbit from <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>, pass prediction and the five lenses from <a href="https://github.com/bilawalsidhu/gods-eye-view" target="_blank" rel="noopener">God&#39;s Eye View</a> (MIT).
+          MTap v6.7 — built for Marc. Earth imagery and shaded relief: <a href="https://visibleearth.nasa.gov/" target="_blank" rel="noopener">NASA Blue Marble</a> and its topography (public domain). Zoom detail: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a>. Boundaries, states and provinces, and the mountains, deserts and seas of nature rounds: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Towns and populations: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Live Earth: earthquakes from the <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> (public domain), storms and US wildfires from <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> (public domain), wildfires and cyclones from <a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS (EC JRC)</a>, Space Station orbit from <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>, pass prediction and the five lenses from <a href="https://github.com/bilawalsidhu/gods-eye-view" target="_blank" rel="noopener">God&#39;s Eye View</a> (MIT).
         </div>
       </div>
     </div>

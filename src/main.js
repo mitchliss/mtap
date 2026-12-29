@@ -1,3 +1,4 @@
+import { initPerformance } from './performance.js';
 import { backupGames, restoreGames } from './backup.js';
 import { playerName } from './game.js';
 import { restoreMemory } from './remember.js';
@@ -1017,7 +1018,12 @@ function shareCrewLink() {
   );
 }
 
+const performanceView = initPerformance(() => ({
+  name: getActivePlayer(), history: loadHistory(), today: dailySeed(),
+}));
+
 function refreshPlayerUI() {
+  performanceView.refresh();
   const name = getActivePlayer();
   els.setPlayerName.textContent = name || '—';
   $('player-greeting').textContent = name ? `Welcome back, ${name}!` : '';
@@ -1744,6 +1750,8 @@ async function boot() {
   });
   els.lbFilterAll.addEventListener('click', () => { lbShowCrewOnly = false; renderLeaderboard(); });
   els.lbFilterCrew.addEventListener('click', () => { lbShowCrewOnly = true; renderLeaderboard(); });
+  $('my-performance').onclick = withPlayer(performanceView.open);
+  $('end-performance').onclick = withPlayer(performanceView.open);
   $('change-player').onclick = () => openNameModal(!!getActivePlayer());
   $('result-player').onclick = () => openNameModal(true);
   els.btnSwitchPlayer.addEventListener('click', () => { hide(els.settingsModal); openNameModal(true); });
