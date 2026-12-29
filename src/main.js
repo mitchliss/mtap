@@ -1525,7 +1525,9 @@ async function shareScore(copyOnly = false) {
 
 function progressKey() {
   const id = profileKey();
-  return id && id !== loadJSON('historyOwner', id) ? 'dailyProgress.' + id : 'dailyProgress';
+  const owner = playerName(loadJSON('historyOwner', '')).toLowerCase();
+  if (!id && owner) return 'dailyProgress.guest';
+  return id && owner && id !== owner ? 'dailyProgress.' + id : 'dailyProgress';
 }
 function saveDailyProgress() {
   if (!session || session.isPractice) return;
@@ -1782,9 +1784,9 @@ async function boot() {
     show(els.settingsModal);
     document.querySelector('.settings-account').scrollIntoView({ block: 'center' });
     if (currentUser()) runSync('manual');
-    else els.acctEmail.focus({ preventScroll: true });
   };
   initAccountUI();
+  if (new URLSearchParams(location.search).get('restore') === '1') $('restore-score').click();
 
   // If today's daily is already done, let the player know on Play.
   els.btnPlay.addEventListener('click', () => {

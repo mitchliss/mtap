@@ -12,8 +12,9 @@
 // repo, or share links; the one temporary localStorage copy (needed to complete
 // the link on return) is deleted the moment sign-in finishes.
 
+import { combineDays } from './history.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
-import { playerName, claimHistory, loadJSON, saveJSON } from './game.js';
+import { profileKey, playerName, claimHistory, loadJSON, saveJSON } from './game.js';
 
 export const accountsEnabled = !!FIREBASE_CONFIG;
 
@@ -182,15 +183,7 @@ export function mergeRemoteIntoLocal(remote) {
   if (!loadJSON('social.active', null) && remote.active) saveJSON('social.active', remote.active);
   const primary = claimHistory();
   const history = loadJSON('history', {});
-  for (const [id, rec] of Object.entries(remote.history || {})) {
-    const parts = /^(?:(.*)\|)?(\d+)$/.exec(id);
-    if (!parts || !Array.isArray(rec?.rounds)) continue;
-    const owner = parts[1] ? parts[1].trim().toLowerCase() : remoteOwner || primary;
-    const dest = owner === primary ? parts[2] : owner + '|' + parts[2];
-    // A higher replay must not replace a finished daily.
-    if (!history[dest] || (rec.gen || 1) > (history[dest].gen || 1)) history[dest] = rec;
-  }
-  saveJSON('history', history);
+  saveJSON('history', combineDays(history, primary, remote.history, remoteOwner));
 }
 
 export async function syncNow() {
@@ -198,24 +191,42 @@ export async function syncNow() {
   if (!ok) return { ok: false, error: 'Accounts not configured.' };
   if (!auth.currentUser) return { ok: false, error: 'Not signed in.' };
   try {
-    const ref = fsMod.doc(db, 'users', auth.currentUser.uid);
-    const snap = await fsMod.getDoc(ref);
-    if (snap.exists()) mergeRemoteIntoLocal(snap.data());
-    // Strip cached photo dataURLs from the sync payload: they'd blow Firestore's
-    // 1MB doc limit. photoId survives, so other devices re-fetch on demand.
-    const placesForSync = loadJSON('social.places', []).map((p) => {
-      const { photo, ...rest } = p;
-      return rest;
+    const uid = auth.currentUser.uid;
+    const ref = fsMod.doc(db, 'users', uid);
+    const selected = profileKey();
+    const remote = await fsMod.runTransaction(db, async transaction => {
+      const snap = await transaction.get(ref);
+      const prior = snap.exists() ? snap.data() : {};
+      if (auth.currentUser?.uid !== uid || profileKey() !== selected) throw Error('Player changed. Sync again.');
+      // Only publish the selected profile. Keep other profiles already in
+      // this account intact, even if another device saved during the sync.
+      const owner = (playerName(prior.historyOwner) || playerName(prior.active)).toLowerCase();
+      if (selected && owner && selected !== owner && !prior.players?.[selected]?.isLocal)
+        throw Error('This account belongs to another player. Switch player or sign in with your own email.');
+      if (selected && !owner && Object.keys(prior.history || {}).some(k => /^\d+$/.test(k)))
+        throw Error('Older games have no player name. They were left untouched.');
+      const primary = owner || selected;
+      const places = [...(prior.places || [])];
+      for (const { photo, ...place } of loadJSON('social.places', [])) {
+        if (!places.some(p => p.name?.toLowerCase() === place.name?.toLowerCase())) places.push(place);
+      }
+      const crew = loadJSON('social.crew', { name: '', members: [] });
+      const players = { ...prior.players };
+      const local = loadJSON('social.players', {})[selected];
+      if (selected && local?.isLocal) {
+        players[selected] = { ...local, results: { ...local.results, ...players[selected]?.results } };
+      }
+      if (selected) transaction.set(ref, {
+        ...prior, players, places,
+        crew: { name: crew.name || prior.crew?.name || '',
+          members: [...new Set([...(prior.crew?.members || []), ...(crew.members || [])])] },
+        history: combineDays(prior.history || {}, primary, loadJSON('history', {}), claimHistory(), selected),
+        historyOwner: primary, active: loadJSON('social.active', null), updated: Date.now(),
+      });
+      return prior;
     });
-    await fsMod.setDoc(ref, {
-      players: loadJSON('social.players', {}),
-      places: placesForSync,
-      crew: loadJSON('social.crew', { name: '', members: [] }),
-      history: loadJSON('history', {}),
-      historyOwner: claimHistory(),
-      active: loadJSON('social.active', null),
-      updated: Date.now(),
-    });
+    if (auth.currentUser?.uid !== uid || profileKey() !== selected) throw Error('Player changed. Sync again.');
+    mergeRemoteIntoLocal(remote);
     saveJSON('account.lastSync', Date.now());
     return { ok: true };
   } catch (e) {

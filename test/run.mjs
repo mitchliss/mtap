@@ -466,4 +466,17 @@ test('recover a split profile without overwriting days or importing another play
   } finally { delete globalThis.localStorage; }
 });
 
+import { combineDays } from '../src/history.js';
+
+test('consolidation keeps each primary and secondary daily separate across browsers', () => {
+  const r = total => ({ total, rounds: [] });
+  const phone = {160:r(888), 'david|160':r(561)};
+  const backup = {160:r(960), 'mitch|160':r(990), 159:r(700), 'Mitch|12':r(750)};
+  const both = combineDays(phone, 'mitch', backup, 'david');
+  assert.deepEqual(both, {...phone, 'david|159':r(700), 12:r(750)});
+  assert.deepEqual(combineDays(both, 'mitch', backup, 'david'), both);
+  assert.deepEqual(combineDays({}, 'david', both, 'mitch', 'mitch'), {'mitch|160':r(888), 'mitch|12':r(750)});
+  assert.deepEqual(combineDays(phone, 'mitch', {15:r(799)}, ''), phone);
+});
+
 if (!process.exitCode) console.log(`PASS all ${passed} Node gates`);
