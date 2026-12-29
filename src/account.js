@@ -13,7 +13,7 @@
 // the link on return) is deleted the moment sign-in finishes.
 
 import { FIREBASE_CONFIG } from './firebase-config.js';
-import { loadJSON, saveJSON } from './game.js';
+import { claimHistory, loadJSON, saveJSON } from './game.js';
 
 export const accountsEnabled = !!FIREBASE_CONFIG;
 
@@ -47,8 +47,9 @@ async function ensureFirebase() {
 
 export function onAuthChange(cb) {
   authListeners.push(cb);
-  // Fire immediately with current state once the SDK is up.
-  ensureFirebase().then((ok) => { if (ok) cb(auth.currentUser); }).catch(() => cb(null));
+  // The SDK's first callback waits for the persisted login to be restored.
+  if (auth) auth.authStateReady().then(() => cb(auth.currentUser));
+  else ensureFirebase().catch(() => cb(null));
 }
 
 function friendlyAuthError(e) {
@@ -145,7 +146,7 @@ export function currentUser() { return auth ? auth.currentUser : null; }
 
 // Remote wins only where it's strictly better (higher score) or missing locally;
 // local always survives. Then the merged state is written back up.
-function mergeRemoteIntoLocal(remote) {
+export function mergeRemoteIntoLocal(remote) {
   if (!remote) return;
 
   const players = loadJSON('social.players', {});
@@ -175,13 +176,21 @@ function mergeRemoteIntoLocal(remote) {
   }
   saveJSON('social.crew', crew);
 
+  const remoteOwner = (remote.historyOwner || remote.active || '').toLowerCase();
+  const localOwner = claimHistory();
+  if (!localOwner && remoteOwner) saveJSON('historyOwner', remoteOwner);
+  if (!loadJSON('social.active', null) && remote.active) saveJSON('social.active', remote.active);
+  const primary = claimHistory();
   const history = loadJSON('history', {});
-  for (const [pn, rec] of Object.entries(remote.history || {})) {
-    if (!history[pn] || (rec && rec.total > history[pn].total)) history[pn] = rec;
+  for (const [id, rec] of Object.entries(remote.history || {})) {
+    const parts = /^(?:(.*)\|)?(\d+)$/.exec(id);
+    if (!parts || !Array.isArray(rec?.rounds)) continue;
+    const owner = parts[1] || remoteOwner || primary;
+    const dest = owner === primary ? parts[2] : owner + '|' + parts[2];
+    // A higher replay must not replace a finished daily.
+    if (!history[dest] || (rec.gen || 1) > (history[dest].gen || 1)) history[dest] = rec;
   }
   saveJSON('history', history);
-
-  if (!loadJSON('social.active', null) && remote.active) saveJSON('social.active', remote.active);
 }
 
 export async function syncNow() {
@@ -203,6 +212,7 @@ export async function syncNow() {
       places: placesForSync,
       crew: loadJSON('social.crew', { name: '', members: [] }),
       history: loadJSON('history', {}),
+      historyOwner: claimHistory(),
       active: loadJSON('social.active', null),
       updated: Date.now(),
     });

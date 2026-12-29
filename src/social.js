@@ -6,7 +6,7 @@
 // Nothing is ever sent to a server and nothing personal lives in the public repo.
 
 import { YEAR_WINDOW, samePlace, placeKey } from './rotation.js';
-import { loadJSON, saveJSON, dailyPicksFor } from './game.js';
+import { playerName, claimHistory, loadJSON, saveJSON, dailyPicksFor } from './game.js';
 import { countryAt } from './geo.js';
 
 // ---------- payload encoding (URL-hash safe) ----------
@@ -45,16 +45,24 @@ export function shareBaseUrl() {
 // ---------- profiles ----------
 
 export function getActivePlayer() {
-  return loadJSON('social.active', null);
+  const active = playerName(loadJSON('social.active', null));
+  if (active) return active;
+  const locals = Object.values(getPlayers()).filter(p => p?.isLocal).map(p => playerName(p.name)).filter(Boolean);
+  if (locals.length !== 1) return null;
+  saveJSON('social.active', locals[0]);
+  return locals[0];
 }
 
 export function setActivePlayer(name) {
-  const clean = String(name || '').trim().slice(0, 24);
+  const clean = playerName(name);
   if (!clean) return null;
+  claimHistory();
   saveJSON('social.active', clean);
+  claimHistory();
   const players = loadJSON('social.players', {});
   const key = clean.toLowerCase();
   if (!players[key]) players[key] = { name: clean, results: {}, isLocal: true };
+  players[key].name = clean;
   players[key].isLocal = true;
   saveJSON('social.players', players);
   return clean;
@@ -66,7 +74,7 @@ export function getPlayers() { return loadJSON('social.players', {}); }
 
 // Record a finished daily for a player. Keeps the best total per puzzle.
 export function recordPlayerResult(name, puzzleNumber, total, emojis, bonus) {
-  if (!name) return;
+  if (!name || Object.hasOwn(Object.prototype, name.toLowerCase())) return;
   const players = getPlayers();
   const key = name.toLowerCase();
   if (!players[key]) players[key] = { name, results: {}, isLocal: false };
@@ -79,8 +87,12 @@ export function recordPlayerResult(name, puzzleNumber, total, emojis, bonus) {
 
 export function importResultPayload(p) {
   // { t:'r', n:name, p:puzzle, s:score, e:emojis, b:bonus }
-  if (!p || p.t !== 'r' || !p.n || typeof p.s !== 'number') return null;
-  recordPlayerResult(String(p.n).slice(0, 24), p.p, p.s, String(p.e || '').slice(0, 24), p.b);
+  if (!p || p.t !== 'r' || typeof p.n !== 'string' || !p.n.trim() || !Number.isInteger(p.p) || !Number.isFinite(p.s)) return null;
+  // A public challenge is never proof of the viewer's identity.
+  const key = p.n.slice(0, 24).toLowerCase();
+  if (key !== 'someone' && !getPlayers()[key]?.isLocal) {
+    recordPlayerResult(p.n.slice(0, 24), p.p, p.s, String(p.e || '').slice(0, 24), p.b);
+  }
   return { name: p.n, puzzle: p.p, score: p.s };
 }
 

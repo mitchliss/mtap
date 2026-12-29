@@ -1,3 +1,5 @@
+import { playerName } from './game.js';
+import { restoreMemory } from './remember.js';
 import { isLandmark, precisionTotal, precisionMessage } from './landmarks.js';
 // MarcTap entry point: wires the globe, game logic, and UI together.
 
@@ -16,7 +18,7 @@ import { kindChip, promptLabelFor, featureVerdict } from './nature.js';
 import { loadCountries, countryAt, formatDistance } from './geo.js';
 import {
   GameSession, ROUNDS_PER_GAME, MAX_GAME_SCORE,
-  dailySeed, practiceSeed, dailyAlreadyPlayed, recordDailyResult,
+  dailySeed, practiceSeed, dailyAlreadyPlayed, recordDailyResult, profileKey, loadHistory,
   emojiForScore, verdictForResult, buildShareText, computeStreak,
   loadSettings, saveSettings, dailyPicksFor, multiplierForRound,
   practiceExcludeSet, noteLocationsSeen, dailyThemeFor, newsDecisionFor, loadJSON, saveJSON, DAILY_GENERATION,
@@ -93,6 +95,36 @@ const els = {
 
 let settings = loadSettings();
 let session = null;
+let card = null;
+let pendingShare = null;
+let incomingDaily = false;
+let ready = false;
+let settleLogin;
+const loginReady = new Promise(resolve => { settleLogin = resolve; });
+
+function updateDailyButton() {
+  if (!ready) return;
+  const record = dailyAlreadyPlayed(puzzleNumberForToday());
+  const saved = loadDailyProgress();
+  $('restore-score').hidden = !!record || !accountsEnabled;
+  els.btnPlay.textContent = record ? 'View today’s score · ' + record.total + '/1000'
+    : saved ? '▶ Resume round ' + Math.min(saved.rounds.length + 1, ROUNDS_PER_GAME) + ' of ' + ROUNDS_PER_GAME
+    : "▶ Play today's game";
+  if (record && incomingDaily && !els.startScreen.classList.contains('hidden')) {
+    incomingDaily = false;
+    globe.skipTour?.();
+    showEndScreenForRecorded(record);
+  }
+}
+
+function staleGame() {
+  if (!session || session.isPractice) return false;
+  if (session.owner !== profileKey() || dailyAlreadyPlayed(session.seed)) {
+    location.reload();
+    return true;
+  }
+  return false;
+}
 let shareCaption = null; // what a snapshot card says about the round just revealed
 let lensUI = null;
 let globe = null;
@@ -276,6 +308,10 @@ async function playOpening() {
 }
 
 function startGame(isPractice) {
+  if (!isPractice) {
+    const saved = dailyAlreadyPlayed(dailySeed());
+    if (saved) return showEndScreenForRecorded(saved);
+  }
   globe?.skipTour?.();
   if (!localStorage.getItem('marctap.introDone') && !localStorage.getItem('marctap.seenHelp')) {
     experience.startIntro(() => startGame(isPractice));
@@ -294,6 +330,9 @@ function startGame(isPractice) {
 }
 
 function beginSession(s) {
+  card = null;
+  s.owner = profileKey();
+  s.player = getActivePlayer();
   session = s;
   const isPractice = session.isPractice;
   if (!isPractice) {
@@ -342,7 +381,7 @@ function snapshotCaption() {
 
 function dailyRival() {
   const c = getChallenge(session && !session.isPractice ? session.seed : puzzleNumberForToday());
-  return c && c.n.toLowerCase() !== getActivePlayer()?.toLowerCase() ? { name: c.n, score: c.s } : null;
+  return c && c.n !== 'Someone' && c.n.toLowerCase() !== getActivePlayer()?.toLowerCase() ? { name: c.n, score: c.s } : null;
 }
 
 function beginRound() {
@@ -448,7 +487,7 @@ let resultPanelTimer = null;
 function confirmGuess(lat, lng) {
   if (placingPlace) { finalizePlace(); return; }
   if (roundLocked) return;
-  if (!experience.beforeConfirm()) return;
+  if (staleGame() || !experience.beforeConfirm()) return;
   if (!session) return;
   const pin = globe.getPin();
   const g = pin || { lat, lng };
@@ -544,6 +583,7 @@ function nextRound() {
 }
 
 function endGame() {
+  if (staleGame()) return;
   document.getElementById('app').classList.remove('discovering'); globe.resize();
   globe.resetRoundView();
   experience.active = false;
@@ -572,12 +612,14 @@ function endGame() {
     b: r.isBonus ? 1 : 0,
   }));
 
-  const player = getActivePlayer();
+  const player = session.player || getActivePlayer();
+  session.player = player;
   const prevBest = computeStreak().best; // before this game is recorded
   if (!session.isPractice) {
-    saveJSON('dailyProgress', null); // the finished game supersedes the checkpoint
     // Finishing across midnight must never save yesterday's places as today's.
     recordDailyResult(session.seed, rounds, total);
+    if (dailyAlreadyPlayed(session.seed)) saveJSON(progressKey(), null);
+    else toast('Browser storage is full. Share your score before leaving.', 5000);
     const emojis = session.results.filter((r) => !r.isBonus).map((r) => emojiForScore(r.score)).join('');
     if (player) recordPlayerResult(player, session.seed, total, emojis, bonus);
     if (total > prevBest && prevBest > 0) {
@@ -633,6 +675,7 @@ function endGame() {
     ? ''
     : `🔥 Streak: <b>${stats.streak}</b> · Played: <b>${stats.played}</b> · Best: <b>${stats.best}</b> · Avg: <b>${stats.average}</b>`;
 
+  setShareLabel();
   show(els.endScreen);
   renderOnThisDay();
 }
@@ -692,6 +735,8 @@ function renderScorecard(rounds, targets) {
 }
 
 function showEndScreenForRecorded(record) {
+  card = { record, pn: puzzleNumberForToday(), player: getActivePlayer() };
+  setScoreDisplay(record.total);
   // Rebuild the end screen from a stored daily result (revisiting after playing).
   session = null;
   els.endTitle.textContent = `MTap #${puzzleNumberForToday()} — already played today!`;
@@ -711,6 +756,7 @@ function showEndScreenForRecorded(record) {
   els.endStats.innerHTML =
     `🔥 Streak: <b>${stats.streak}</b> · Played: <b>${stats.played}</b> · Best: <b>${stats.best}</b> · Avg: <b>${stats.average}</b>`;
   hide(els.startScreen);
+  setShareLabel();
   show(els.endScreen);
   globe.setAutoRotate(settings.autoRotate);
   globe.setGameplayActive(false);
@@ -754,9 +800,9 @@ function buildOverviewItems() {
       pinned: r.countryMatch ? null : r.guessCountry ? r.guessCountry.name : null,
     }));
   } else {
-    const record = dailyAlreadyPlayed(puzzleNumberForToday());
+    const record = card?.record || dailyAlreadyPlayed(puzzleNumberForToday());
     if (!record) return null;
-    const locs = dailyPicksFor(dailySeed());
+    const locs = dailyPicksFor(card?.pn ?? dailySeed());
     // Only the 5 standard rounds reconstruct from the daily seed; a stored family
     // bonus round has no seed-derived location, so it's skipped on revisit.
     items = record.rounds.slice(0, locs.length).filter((r) => !r.b).map((r, i) => ({
@@ -989,9 +1035,17 @@ function refreshPlayerUI() {
     a.addEventListener('click', () => openNameModal(true));
     span.appendChild(a);
     els.startPlayer.appendChild(span);
+  } else {
+    const choose = document.createElement('button');
+    choose.className = 'btn ghost small';
+    choose.textContent = 'Choose or remember my name';
+    choose.onclick = () => openNameModal(false);
+    els.startPlayer.appendChild(choose);
   }
+  updateDailyButton();
   // Personalized greeting + streak
   const stats = computeStreak();
+  if (!name) els.startStreak.textContent = '';
   if (name && stats.played > 0) {
     els.startStreak.innerHTML = `Welcome back, <b></b>! 🔥 Streak: <b>${stats.streak}</b> · Best: <b>${stats.best}</b>`;
     els.startStreak.querySelector('b').textContent = name;
@@ -1011,19 +1065,20 @@ function refreshPlayerUI() {
     btn.addEventListener('click', () => { const pc = pendingChallenge; pendingChallenge = null; hide(els.challengeBanner); startChallenge(pc); });
     els.challengeBanner.append(span, btn);
     show(els.challengeBanner);
-  } else if (c && c.n !== name && !dailyAlreadyPlayed(puzzleNumberForToday())) {
-    els.challengeBanner.textContent = `🎯 ${c.n} scored ${c.s} today — beat it!`;
+  } else if (c && c.n.toLowerCase() !== name?.toLowerCase() && !dailyAlreadyPlayed(puzzleNumberForToday())) {
+    els.challengeBanner.textContent = `🎯 ${c.n === 'Someone' ? 'A friend' : c.n} scored ${c.s} today — beat it!`;
     show(els.challengeBanner);
   } else {
     hide(els.challengeBanner);
   }
 }
 
-function openNameModal(isSwitch) {
+function openNameModal(isSwitch, share = null) {
+  pendingShare = share;
   els.nameTitle.textContent = isSwitch ? 'Who\'s playing now?' : 'Who\'s playing?';
   els.nameInput.value = '';
   els.nameKnown.innerHTML = '';
-  const players = Object.values(getPlayers()).filter((p) => p.isLocal);
+  const players = Object.values(getPlayers()).filter((p) => p.isLocal && playerName(p.name));
   players.forEach((p) => {
     const chip = document.createElement('button');
     chip.className = 'name-chip';
@@ -1036,29 +1091,40 @@ function openNameModal(isSwitch) {
 }
 
 function saveName(raw) {
+  const before = profileKey();
   const name = setActivePlayer(raw);
-  if (!name) { toast('Type a name first 🙂'); return; }
+  if (!name) { toast('Please use your first name or a nickname.'); return; }
   hide(els.nameModal);
   hide($('guest-invite'));
+  const changed = before && before !== profileKey();
+  const finishedElsewhere = session && !session.isPractice && !session.isOver && dailyAlreadyPlayed(session.seed);
+  if ((changed && (session || card)) || finishedElsewhere) {
+    location.reload();
+    return;
+  }
+  if (session && !playerName(session.player)) { session.player = name; session.owner = profileKey(); }
+  if (card && !playerName(card.player)) card.player = name;
+  setShareLabel();
   migrateHistoryToPlayer(name);
+  if (pendingShare) {
+    const send = pendingShare;
+    pendingShare = null;
+    send();
+  }
+  runSync('auto');
   refreshPlayerUI();
   toast(`Welcome, ${name}! 🌍`);
 }
 
 // One-time: attribute this device's pre-profile results to the first profile.
 function migrateHistoryToPlayer(name) {
-  const players = getPlayers();
-  const hasResults = Object.values(players).some((p) => Object.keys(p.results || {}).length);
-  if (hasResults) return;
-  const history = loadHistoryForMigration();
+  const history = loadHistory();
+  const existing = getPlayers()[name.toLowerCase()]?.results || {};
   for (const [n, rec] of Object.entries(history)) {
+    if (existing[n]) continue;
     const emojis = (rec.rounds || []).filter((r) => !r.b).map((r) => emojiForScore(r.score)).join('');
     recordPlayerResult(name, Number(n), rec.total, emojis, 0);
   }
-}
-
-function loadHistoryForMigration() {
-  try { return JSON.parse(localStorage.getItem('marctap.history')) || {}; } catch { return {}; }
 }
 
 function renderLeaderboard() {
@@ -1290,8 +1356,13 @@ function processIncomingPayload() {
   if (p.t === 'r') {
     const r = importResultPayload(p);
     if (r) {
-      if (r.puzzle === puzzleNumberForToday()) setChallenge(r.name, r.puzzle, r.score);
-      toast(`🏆 ${r.name}'s ${r.score} added to your leaderboard!`, 3200);
+      if (r.puzzle === puzzleNumberForToday()) {
+        incomingDaily = true;
+        if (r.name.toLowerCase() !== profileKey() && r.name !== 'Someone') {
+          setChallenge(r.name, r.puzzle, r.score);
+        }
+      }
+      if (r.name.toLowerCase() !== profileKey() && r.name !== 'Someone') toast(`🏆 ${r.name}'s ${r.score} added to your leaderboard!`, 3200);
     }
   } else if (p.t === 'l') {
     const place = importPlacePayload(p);
@@ -1330,18 +1401,19 @@ function initAccountUI() {
   if (!accountsEnabled) return; // the "coming soon" note stays visible
   hide(els.acctDisabled);
   show(els.acctSignedOut);
-  onAuthChange((user) => {
+  onAuthChange(async (user) => {
     if (user) {
       hide(els.acctSignedOut);
       show(els.acctSignedIn);
       els.acctEmailLabel.textContent = `Signed in as ${user.email}`;
       els.acctStatus.textContent = fmtSyncTime();
-      runSync('auto');
+      await runSync('auto');
     } else {
       show(els.acctSignedOut);
       hide(els.acctSignedIn);
     }
     refreshPlayerUI();
+    settleLogin();
   });
 
   els.acctSendLink.addEventListener('click', async () => {
@@ -1385,9 +1457,19 @@ async function runSync(kind) {
 
 // ---------- share ----------
 
-async function shareScore() {
-  const pn = session && !session.isPractice ? session.seed : puzzleNumberForToday();
-  const player = getActivePlayer() || 'Someone';
+function setShareLabel() {
+  const player = playerName(card ? card.player : session?.player);
+  els.btnShare.textContent = player ? '💬 Share to group text as ' + player : '💬 Add name & share score';
+}
+
+async function shareScore(copyOnly = false) {
+  const pn = card?.pn ?? (session && !session.isPractice ? session.seed : puzzleNumberForToday());
+  const player = playerName(card ? card.player : session?.player);
+  if (!player) {
+    openNameModal(false, () => shareScore(copyOnly));
+    els.nameTitle.textContent = 'What name should go on your score?';
+    return;
+  }
   let total, bonus, isPractice, mainScores;
   if (session && session.results.length >= ROUNDS_PER_GAME) {
     total = session.totalScore;
@@ -1395,7 +1477,7 @@ async function shareScore() {
     mainScores = session.results.filter((r) => !r.isBonus).map((r) => r.score);
     isPractice = session.isPractice;
   } else {
-    const record = dailyAlreadyPlayed(pn);
+    const record = card?.record || dailyAlreadyPlayed(pn);
     if (!record) return;
     total = record.total;
     bonus = (record.rounds || []).filter((r) => r.b).reduce((a, r) => a + (r.points || 0), 0);
@@ -1422,9 +1504,12 @@ async function shareScore() {
       (bonus ? `\n🏠 +${bonus} homefield points (family round — doesn't count in the ${MAX_GAME_SCORE})` : '') +
       `\nThink you can beat it? ${link}`;
   }
-  const precision = precisionTotal(session && session.results.length >= ROUNDS_PER_GAME ? session.results : (dailyAlreadyPlayed(pn)?.rounds || []));
+  const precision = precisionTotal(session && session.results.length >= ROUNDS_PER_GAME ? session.results : (card?.record?.rounds || dailyAlreadyPlayed(pn)?.rounds || []));
   if (precision) text += `\n🎯 +${precision} landmark precision bonus (separate from /1000)`;
-  await shareOrCopy(text, 'Copied! Paste it in the family chat 📣');
+  if (copyOnly) {
+    try { await navigator.clipboard.writeText(text); toast('Copied! Paste into your group text.'); }
+    catch { window.prompt('Copy this score and link', text); }
+  } else await shareOrCopy(text, 'Copied! Paste into your group text.');
 }
 
 // ---------- mid-game resume (daily only) ----------
@@ -1433,9 +1518,13 @@ async function shareScore() {
 // that already got a score would be a do-over, which is the complaint that
 // created this ("almost like cheating").
 
+function progressKey() {
+  const id = profileKey();
+  return id && id !== loadJSON('historyOwner', id) ? 'dailyProgress.' + id : 'dailyProgress';
+}
 function saveDailyProgress() {
   if (!session || session.isPractice) return;
-  saveJSON('dailyProgress', {
+  saveJSON(progressKey(), {
     pn: session.seed,
     gen: DAILY_GENERATION,
     rounds: session.results.map((r) => ({
@@ -1446,7 +1535,7 @@ function saveDailyProgress() {
 }
 
 function loadDailyProgress() {
-  const saved = loadJSON('dailyProgress', null);
+  const saved = loadJSON(progressKey(), null);
   if (!saved || saved.pn !== puzzleNumberForToday() || saved.gen !== DAILY_GENERATION) return null;
   if (!Array.isArray(saved.rounds) || !saved.rounds.length) return null;
   return saved;
@@ -1472,6 +1561,8 @@ function resumeDaily(saved) {
   if (s.isOver) {
     // Crashed between the last guess and the end screen: finish the game now.
     session = s;
+    s.owner = profileKey();
+    s.player = getActivePlayer();
     hide(els.startScreen);
     hide(els.resultPanel);
     hide(els.confirmBar);
@@ -1556,6 +1647,8 @@ function exitVisited() {
 // ---------- boot ----------
 
 async function boot() {
+  await restoreMemory();
+  getActivePlayer();
   // Header labels
   els.puzzleNumber.textContent = `#${puzzleNumberForToday()}`;
   els.puzzleDate.textContent = todayDateText();
@@ -1657,10 +1750,20 @@ async function boot() {
   els.nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveName(els.nameInput.value); });
   $('guest-name').addEventListener('click', () => openNameModal(false));
   $('guest-later').addEventListener('click', () => hide($('guest-invite')));
+  $('restore-score').onclick = () => {
+    show(els.settingsModal);
+    document.querySelector('.settings-account').scrollIntoView({ block: 'center' });
+    if (currentUser()) runSync('manual');
+    else els.acctEmail.focus({ preventScroll: true });
+  };
   initAccountUI();
 
   // If today's daily is already done, let the player know on Play.
   els.btnPlay.addEventListener('click', () => {
+    if (!getActivePlayer() && Object.values(getPlayers()).some(p => p.isLocal && playerName(p.name))) {
+      openNameModal(false);
+      return;
+    }
     const record = dailyAlreadyPlayed(puzzleNumberForToday());
     if (record) {
       showEndScreenForRecorded(record);
@@ -1669,12 +1772,20 @@ async function boot() {
       if (saved) resumeDaily(saved); else startGame(false);
     }
   });
-  els.btnPlay.disabled = false;
-  els.btnPlay.textContent = "▶ Play today's game";
-  // Say so on the button when there is a game to pick back up.
-  if (!dailyAlreadyPlayed(puzzleNumberForToday()) && loadDailyProgress()) {
-    els.btnPlay.textContent = `▶ Resume today's game (round ${Math.min(loadDailyProgress().rounds.length + 1, ROUNDS_PER_GAME)} of ${ROUNDS_PER_GAME})`;
-  }
+  // Allow returning accounts to restore today's score before offering a new game.
+  const unlock = () => {
+    ready = true;
+    els.btnPlay.disabled = false;
+    updateDailyButton();
+  };
+  if (accountsEnabled && !dailyAlreadyPlayed(dailySeed())) {
+    els.btnPlay.textContent = 'Checking today’s score…';
+    Promise.race([loginReady, new Promise(resolve => setTimeout(resolve, 3000))]).then(unlock);
+  } else unlock();
+  window.addEventListener('pageshow', refreshPlayerUI);
+  window.addEventListener('storage', e => {
+    if (['marctap.history', 'marctap.social.active'].includes(e.key)) refreshPlayerUI();
+  });
   els.btnPractice.addEventListener('click', () => startGame(true));
   $('btn-introduction').addEventListener('click', () => experience.startIntro(() => startGame(true)));
   els.btnArchive.addEventListener('click', openArchive);
@@ -1729,7 +1840,8 @@ async function boot() {
     globe.clearPin();
     nextRound(); // bonus round is last, so this lands on the results screen
   });
-  els.btnShare.addEventListener('click', shareScore);
+  els.btnShare.addEventListener('click', () => shareScore());
+  $('copy-score').addEventListener('click', () => shareScore(true));
 
   // Nudge pad (click + press-and-hold repeat)
   document.querySelectorAll('.nudge').forEach((btn) => {
