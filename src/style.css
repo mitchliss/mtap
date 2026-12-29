@@ -967,8 +967,6 @@ button.end-round-row:hover { background: rgba(77, 163, 255, 0.16); border-color:
 .discovery-card figure { margin: 14px 0 10px; }
 .discovery-card img { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; }
 .discovery-card figcaption { margin-top: 4px; }
-.guest-invite { border-top: 1px solid var(--panel-border); margin-top: 12px; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; font-size: .8rem; }
-.guest-invite span { width: 100%; }
 .btn:disabled { opacity: .5; cursor: default; }
 @media (max-width: 420px) {
   /* v5.2: four top-bar buttons (🔭 ? ⚙) still leave the puzzle label on one line. */

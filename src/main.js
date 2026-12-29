@@ -97,7 +97,7 @@ const els = {
 let settings = loadSettings();
 let session = null;
 let card = null;
-let pendingShare = null;
+let afterName = null;
 let incomingDaily = false;
 let ready = false;
 let settleLogin;
@@ -111,7 +111,7 @@ function updateDailyButton() {
   els.btnPlay.textContent = record ? 'View today’s score · ' + record.total + '/1000'
     : saved ? '▶ Resume round ' + Math.min(saved.rounds.length + 1, ROUNDS_PER_GAME) + ' of ' + ROUNDS_PER_GAME
     : "▶ Play today's game";
-  if (record && incomingDaily && !els.startScreen.classList.contains('hidden')) {
+  if (record && incomingDaily && getActivePlayer() && !els.startScreen.classList.contains('hidden')) {
     incomingDaily = false;
     globe.skipTour?.();
     showEndScreenForRecorded(record);
@@ -259,6 +259,7 @@ let pendingChallenge = null;
 
 function startReplay(n) {
   hide(els.archiveModal);
+  if (!getActivePlayer()) return openNameModal(false, () => startReplay(n));
   const locs = replayLocations(n);
   beginSession(new GameSession(n, true, null, { locations: locs, replayOf: n }));
 }
@@ -562,10 +563,6 @@ function confirmGuess(lat, lng) {
     els.btnNext.textContent = session.roundIndex + 1 >= session.locations.length ? 'See results →'
       : session.locations[session.roundIndex + 1].isFamily ? 'Family bonus →' : 'Next →';
     show(els.resultPanel);
-    if (!getActivePlayer() && !localStorage.getItem('marctap.guestAsked')) {
-      show($('guest-invite'));
-      localStorage.setItem('marctap.guestAsked', '1');
-    }
     renderRoundDots();
     flyPoints(`+${result.points}`);
     setScoreDisplay(session.totalScore, prevTotal);
@@ -1067,7 +1064,12 @@ function refreshPlayerUI() {
     const btn = document.createElement('button');
     btn.className = 'btn primary small';
     btn.textContent = 'Beat it';
-    btn.addEventListener('click', () => { const pc = pendingChallenge; pendingChallenge = null; hide(els.challengeBanner); startChallenge(pc); });
+    btn.addEventListener('click', withPlayer(() => {
+      const pc = pendingChallenge;
+      pendingChallenge = null;
+      hide(els.challengeBanner);
+      startChallenge(pc);
+    }));
     els.challengeBanner.append(span, btn);
     show(els.challengeBanner);
   } else if (c && c.n.toLowerCase() !== name?.toLowerCase() && !dailyAlreadyPlayed(puzzleNumberForToday())) {
@@ -1078,8 +1080,18 @@ function refreshPlayerUI() {
   }
 }
 
-function openNameModal(isSwitch, share = null) {
-  pendingShare = share;
+// Recheck on every entry point, including after cancelling the welcome prompt.
+function withPlayer(action) {
+  return () => {
+    if (getActivePlayer()) action();
+    else openNameModal(false, action);
+  };
+}
+
+function openNameModal(isSwitch, next = null) {
+  afterName = next;
+  els.nameSave.textContent = next ? 'Save & continue' : 'Save name';
+  els.nameInput.setCustomValidity('');
   els.nameTitle.textContent = isSwitch ? 'Who\'s playing now?' : 'Who\'s playing?';
   els.nameInput.value = '';
   els.nameKnown.innerHTML = '';
@@ -1092,15 +1104,20 @@ function openNameModal(isSwitch, share = null) {
     els.nameKnown.appendChild(chip);
   });
   show(els.nameModal);
-  setTimeout(() => els.nameInput.focus(), 150);
+  els.nameInput.focus();
 }
 
 function saveName(raw) {
   const before = profileKey();
   const name = setActivePlayer(raw);
-  if (!name) { toast('Please use your first name or a nickname.'); return; }
+  if (!name || !getActivePlayer()) {
+    els.nameInput.setCustomValidity(name ? 'Allow browser storage to save your name.' : 'Enter your first name or nickname.');
+    els.nameInput.reportValidity();
+    return;
+  }
+  const next = afterName;
+  afterName = null;
   hide(els.nameModal);
-  hide($('guest-invite'));
   const changed = before && before !== profileKey();
   const finishedElsewhere = session && !session.isPractice && !session.isOver && dailyAlreadyPlayed(session.seed);
   if ((changed && (session || card)) || finishedElsewhere) {
@@ -1111,11 +1128,7 @@ function saveName(raw) {
   if (card && !playerName(card.player)) card.player = name;
   setShareLabel();
   migrateHistoryToPlayer(name);
-  if (pendingShare) {
-    const send = pendingShare;
-    pendingShare = null;
-    send();
-  }
+  next?.();
   runSync('auto');
   refreshPlayerUI();
   toast(`Welcome, ${name}! 🌍`);
@@ -1755,8 +1768,7 @@ async function boot() {
   els.btnSwitchPlayer.addEventListener('click', () => { hide(els.settingsModal); openNameModal(true); });
   els.nameSave.addEventListener('click', () => saveName(els.nameInput.value));
   els.nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveName(els.nameInput.value); });
-  $('guest-name').addEventListener('click', () => openNameModal(false));
-  $('guest-later').addEventListener('click', () => hide($('guest-invite')));
+  els.nameInput.addEventListener('input', () => els.nameInput.setCustomValidity(''));
   $('save-games').onclick = () => {
     try {
       const link = document.createElement('a');
@@ -1789,11 +1801,7 @@ async function boot() {
   if (new URLSearchParams(location.search).get('restore') === '1') $('restore-score').click();
 
   // If today's daily is already done, let the player know on Play.
-  els.btnPlay.addEventListener('click', () => {
-    if (!getActivePlayer() && Object.values(getPlayers()).some(p => p.isLocal && playerName(p.name))) {
-      openNameModal(false);
-      return;
-    }
+  els.btnPlay.addEventListener('click', withPlayer(() => {
     const record = dailyAlreadyPlayed(puzzleNumberForToday());
     if (record) {
       showEndScreenForRecorded(record);
@@ -1801,12 +1809,13 @@ async function boot() {
       const saved = loadDailyProgress();
       if (saved) resumeDaily(saved); else startGame(false);
     }
-  });
+  }));
   // Allow returning accounts to restore today's score before offering a new game.
   const unlock = () => {
     ready = true;
     els.btnPlay.disabled = false;
     updateDailyButton();
+    if (!getActivePlayer() && !document.querySelector('.modal:not(.hidden)')) openNameModal(false);
   };
   if (accountsEnabled && !dailyAlreadyPlayed(dailySeed())) {
     els.btnPlay.textContent = 'Checking today’s score…';
@@ -1816,14 +1825,14 @@ async function boot() {
   window.addEventListener('storage', e => {
     if (['marctap.history', 'marctap.social.active'].includes(e.key)) refreshPlayerUI();
   });
-  els.btnPractice.addEventListener('click', () => startGame(true));
-  $('btn-introduction').addEventListener('click', () => experience.startIntro(() => startGame(true)));
+  els.btnPractice.addEventListener('click', withPlayer(() => startGame(true)));
+  $('btn-introduction').addEventListener('click', withPlayer(() => experience.startIntro(() => startGame(true))));
   els.btnArchive.addEventListener('click', openArchive);
   els.btnEndArchive.addEventListener('click', openArchive);
   els.btnGlobe.addEventListener('click', enterVisited);
   $('btn-passport').addEventListener('click', enterVisited);
   els.visitedBack.addEventListener('click', exitVisited);
-  els.btnPlayPractice.addEventListener('click', () => startGame(true));
+  els.btnPlayPractice.addEventListener('click', withPlayer(() => startGame(true)));
   els.btnExplore.addEventListener('click', () => enterOverview(0));
   els.ovPrev.addEventListener('click', () => selectOverviewIndex(overviewIndex - 1));
   els.ovNext.addEventListener('click', () => selectOverviewIndex(overviewIndex + 1));

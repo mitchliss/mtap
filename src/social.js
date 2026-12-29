@@ -45,12 +45,8 @@ export function shareBaseUrl() {
 // ---------- profiles ----------
 
 export function getActivePlayer() {
-  const active = playerName(loadJSON('social.active', null));
-  if (active) return active;
-  const locals = Object.values(getPlayers()).filter(p => p?.isLocal).map(p => playerName(p.name)).filter(Boolean);
-  if (locals.length !== 1) return null;
-  saveJSON('social.active', locals[0]);
-  return locals[0];
+  // A saved profile is a choice on shared devices, not proof of who is playing.
+  return playerName(loadJSON('social.active', null)) || null;
 }
 
 export function setActivePlayer(name) {

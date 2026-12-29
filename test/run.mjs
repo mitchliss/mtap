@@ -416,6 +416,8 @@ test('group links never set identity, and the first daily sticks per player acro
     assert.equal(getActivePlayer(), null);
     setActivePlayer('Mitch');
     storage.delete('marctap.social.active');
+    assert.equal(getActivePlayer(), null, 'ask before choosing even the only local profile');
+    setActivePlayer('Mitch');
     assert.equal(getActivePlayer(), 'Mitch');
     recordDailyResult(159, [], 995);
     assert.equal(dailyAlreadyPlayed(159).total, 920);

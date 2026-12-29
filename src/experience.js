@@ -84,7 +84,7 @@ export class Experience {
     this.precision(false); this.active = true;
     visible('aim-tools', true); visible('nudge-controls', false);
     $('btn-adjust').setAttribute('aria-expanded', 'false');
-    visible('discovery-labels', false); visible('guest-invite', false);
+    visible('discovery-labels', false);
     $('discovery-labels').replaceChildren();
     $('result-panel').scrollTop = 0;
   }

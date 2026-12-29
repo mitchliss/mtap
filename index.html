@@ -90,7 +90,6 @@
           <div class="stat-label">points</div>
         </div>
       </div>
-      <div id="guest-invite" class="guest-invite hidden"><span>Nice first round! Add your name for family scores?</span><button id="guest-name" class="btn ghost small">Add my name</button><button id="guest-later" class="btn ghost small">Stay a guest</button></div>
       <div class="result-verdict" id="result-verdict"></div>
       <div class="result-pop hidden" id="result-pop"></div>
       <div class="result-fact" id="result-fact"></div>
@@ -220,15 +219,15 @@
     </div>
 
     <!-- ======= Who's playing? ======= -->
-    <div id="name-modal" class="modal hidden">
+    <div id="name-modal" role="dialog" aria-modal="true" aria-labelledby="name-title" class="modal hidden">
       <div class="modal-card name-card">
         <div class="name-emoji">👋</div>
         <h2 id="name-title">Who's playing?</h2>
-        <p class="name-sub">Your name goes on the family leaderboard and your shared scores.</p>
-        <input id="name-input" type="text" maxlength="24" placeholder="Your first name" autocomplete="given-name" />
+        <p class="name-sub">Choose your profile or enter your name to save your games and share your scores.</p>
+        <input id="name-input" aria-label="First name or nickname" required type="text" maxlength="24" placeholder="Your first name" autocomplete="given-name" />
         <div id="name-known" class="name-known"></div>
         <button id="name-save" class="btn primary big">Save name</button>
-        <button class="btn ghost" data-close="name-modal">Not now</button>
+        <button class="btn ghost" data-close="name-modal">Cancel</button>
       </div>
     </div>
 
@@ -456,7 +455,7 @@
           </div>
         </div>
         <div class="settings-about">
-          MTap v6.4 — built for Marc. Earth imagery and shaded relief: <a href="https://visibleearth.nasa.gov/" target="_blank" rel="noopener">NASA Blue Marble</a> and its topography (public domain). Zoom detail: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a>. Boundaries, states and provinces, and the mountains, deserts and seas of nature rounds: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Towns and populations: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Live Earth: earthquakes from the <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> (public domain), storms and US wildfires from <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> (public domain), wildfires and cyclones from <a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS (EC JRC)</a>, Space Station orbit from <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>, pass prediction and the five lenses from <a href="https://github.com/bilawalsidhu/gods-eye-view" target="_blank" rel="noopener">God&#39;s Eye View</a> (MIT).
+          MTap v6.5 — built for Marc. Earth imagery and shaded relief: <a href="https://visibleearth.nasa.gov/" target="_blank" rel="noopener">NASA Blue Marble</a> and its topography (public domain). Zoom detail: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a>. Boundaries, states and provinces, and the mountains, deserts and seas of nature rounds: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Towns and populations: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Live Earth: earthquakes from the <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> (public domain), storms and US wildfires from <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> (public domain), wildfires and cyclones from <a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS (EC JRC)</a>, Space Station orbit from <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>, pass prediction and the five lenses from <a href="https://github.com/bilawalsidhu/gods-eye-view" target="_blank" rel="noopener">God&#39;s Eye View</a> (MIT).
         </div>
       </div>
     </div>
