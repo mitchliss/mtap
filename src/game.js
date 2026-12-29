@@ -586,7 +586,7 @@ export function profileKey() {
 }
 
 export function claimHistory() {
-  const owner = loadJSON('historyOwner', '') || profileKey();
+  const owner = playerName(loadJSON('historyOwner', '')).toLowerCase() || profileKey();
   if (owner && !loadJSON('historyOwner', '')) saveJSON('historyOwner', owner);
   return owner;
 }
@@ -594,10 +594,18 @@ export function claimHistory() {
 export function loadHistory() {
   const history = loadJSON('history', {});
   const key = profileKey();
-  const prefix = key === claimHistory() ? '' : key + '|';
-  return Object.fromEntries(Object.entries(history)
-    .filter(([id]) => id.startsWith(prefix) && /^\d+$/.test(id.slice(prefix.length)))
-    .map(([id, rec]) => [id.slice(prefix.length), rec]));
+  // A player's games may have been saved as both primary and secondary
+  // on different devices. Prefer the current primary entry for duplicates.
+  const visible = {};
+  const primary = key === claimHistory();
+  for (const [id, rec] of Object.entries(history)) {
+    const match = /^(?:(.+)\|)?([1-9]\d*)$/.exec(id);
+    if (!match) continue;
+    const [, owner, puzzle] = match;
+    if (owner ? !key || owner.trim().toLowerCase() !== key : !primary) continue;
+    if (!visible[puzzle] || !owner) visible[puzzle] = rec;
+  }
+  return visible;
 }
 
 export function recordDailyResult(puzzleNumber, rounds, total) {
@@ -630,7 +638,7 @@ export function computeStreak() {
   const totals = nums.map((n) => history[n].total);
   const best = Math.max(...totals);
   const average = Math.round(totals.reduce((a, b) => a + b, 0) / totals.length);
-  return { streak, played: nums.length, best, average };
+  return { streak, first: nums.at(-1), played: nums.length, best, average };
 }
 
 // ---------- share ----------

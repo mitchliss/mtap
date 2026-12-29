@@ -435,4 +435,35 @@ test('group links never set identity, and the first daily sticks per player acro
   } finally { delete globalThis.localStorage; }
 });
 
+import { backupGames, restoreGames } from '../src/backup.js';
+import { computeStreak, dailySeed as todayNumber } from '../src/game.js';
+
+test('recover a split profile without overwriting days or importing another player', () => {
+  const storage = new Map();
+  globalThis.localStorage = { getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v) };
+  try {
+    const today = todayNumber();
+    const result = total => ({ total, gen: DAILY_GENERATION, rounds: Array(5).fill({name:'Place',score:75}) });
+    setActivePlayer('Mitch');
+    saveJSON('history', { [today - 10]:result(740), ['mitch|' + (today - 9)]:result(750),
+      ['other|' + (today - 8)]:result(900), [today]:result(990) });
+    const backup = backupGames();
+    assert.equal(computeStreak().played, 3);
+    storage.clear();
+    setActivePlayer('Other');
+    assert.throws(() => restoreGames(backup));
+    setActivePlayer(' MITCH ');
+    for (let i=0; i<3; i++) recordDailyResult(today-i, result(888).rounds, 888);
+    assert.throws(() => restoreGames('bad file'));
+    assert.equal(restoreGames(backup), 2);
+    assert.equal(restoreGames(backup), 0);
+    assert.equal(computeStreak().first, today - 10);
+    assert.equal(computeStreak().played, 5);
+    assert.equal(computeStreak().streak, 3);
+    assert.equal(dailyAlreadyPlayed(today).total, 888);
+    setActivePlayer('Other');
+    assert.equal(computeStreak().played, 0);
+  } finally { delete globalThis.localStorage; }
+});
+
 if (!process.exitCode) console.log(`PASS all ${passed} Node gates`);

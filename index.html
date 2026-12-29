@@ -146,7 +146,7 @@
         <div id="start-theme" class="start-theme hidden"></div>
         <div id="challenge-banner" class="challenge-banner hidden"></div>
         <button id="btn-play" class="btn primary huge" disabled>Loading globe…</button>
-        <p class="guest-note"><button id="restore-score" class="btn ghost small">Already played? Sync your score</button></p>
+        <p class="guest-note"><button id="restore-score" class="btn ghost small">Restore my games</button></p>
         <details class="start-more"><summary>More ways to play</summary>
         <button id="btn-introduction" class="btn ghost small">Practice the controls</button>
         <button id="btn-practice" class="btn ghost">🎲 Practice round</button>
@@ -426,7 +426,16 @@
         </label>
         <button id="btn-restore-family" class="btn ghost small">Restore skipped family questions on this device</button>
         <div class="settings-account">
-          <div class="acct-title">Account · cross-device sync</div>
+          <div class="acct-title">Restore my games</div>
+          <p id="history-summary" class="settings-about"></p>
+          <p class="settings-about">Use the same email in both browsers. Sync first where your older games appear, then here. Select the same player in both.</p>
+          <p class="settings-about">Or save a private file in the browser with your older games. Open it here to add missing days for the same player. Existing results stay in place.</p>
+          <div class="acct-btn-row">
+            <button id="save-games" class="btn ghost small">Save games</button>
+            <button id="load-games" class="btn ghost small">Load games</button>
+            <input type="file" id="games-file" accept=".json,application/json" hidden />
+          </div>
+          <div id="games-status" role="status" class="settings-about"></div>
           <div id="acct-disabled" class="settings-about">
             Sign-in is ready to switch on — it needs a one-time free Firebase setup (see the README). Until then, everything saves on this device and share links keep the family in sync.
           </div>
@@ -447,7 +456,7 @@
           </div>
         </div>
         <div class="settings-about">
-          MTap v6.2 — built for Marc. Earth imagery and shaded relief: <a href="https://visibleearth.nasa.gov/" target="_blank" rel="noopener">NASA Blue Marble</a> and its topography (public domain). Zoom detail: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a>. Boundaries, states and provinces, and the mountains, deserts and seas of nature rounds: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Towns and populations: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Live Earth: earthquakes from the <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> (public domain), storms and US wildfires from <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> (public domain), wildfires and cyclones from <a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS (EC JRC)</a>, Space Station orbit from <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>, pass prediction and the five lenses from <a href="https://github.com/bilawalsidhu/gods-eye-view" target="_blank" rel="noopener">God&#39;s Eye View</a> (MIT).
+          MTap v6.3 — built for Marc. Earth imagery and shaded relief: <a href="https://visibleearth.nasa.gov/" target="_blank" rel="noopener">NASA Blue Marble</a> and its topography (public domain). Zoom detail: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a>. Boundaries, states and provinces, and the mountains, deserts and seas of nature rounds: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Towns and populations: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Live Earth: earthquakes from the <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> (public domain), storms and US wildfires from <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EONET</a> (public domain), wildfires and cyclones from <a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS (EC JRC)</a>, Space Station orbit from <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>, pass prediction and the five lenses from <a href="https://github.com/bilawalsidhu/gods-eye-view" target="_blank" rel="noopener">God&#39;s Eye View</a> (MIT).
         </div>
       </div>
     </div>

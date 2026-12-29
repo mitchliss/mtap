@@ -1,3 +1,4 @@
+import { backupGames, restoreGames } from './backup.js';
 import { playerName } from './game.js';
 import { restoreMemory } from './remember.js';
 import { isLandmark, precisionTotal, precisionMessage } from './landmarks.js';
@@ -106,7 +107,7 @@ function updateDailyButton() {
   if (!ready) return;
   const record = dailyAlreadyPlayed(puzzleNumberForToday());
   const saved = loadDailyProgress();
-  $('restore-score').hidden = !!record || !accountsEnabled;
+  $('restore-score').hidden = false;
   els.btnPlay.textContent = record ? 'View today’s score · ' + record.total + '/1000'
     : saved ? '▶ Resume round ' + Math.min(saved.rounds.length + 1, ROUNDS_PER_GAME) + ' of ' + ROUNDS_PER_GAME
     : "▶ Play today's game";
@@ -673,7 +674,7 @@ function endGame() {
   const stats = computeStreak();
   els.endStats.innerHTML = session.isPractice
     ? ''
-    : `🔥 Streak: <b>${stats.streak}</b> · Played: <b>${stats.played}</b> · Best: <b>${stats.best}</b> · Avg: <b>${stats.average}</b>`;
+    : `🔥 Current streak: <b>${stats.streak}</b> · Played: <b>${stats.played}</b> · Best: <b>${stats.best}</b> · Avg: <b>${stats.average}</b>`;
 
   setShareLabel();
   show(els.endScreen);
@@ -754,7 +755,7 @@ function showEndScreenForRecorded(record) {
   renderScorecard(record.rounds, dailyPicksFor(puzzleNumberForToday()));
   const stats = computeStreak();
   els.endStats.innerHTML =
-    `🔥 Streak: <b>${stats.streak}</b> · Played: <b>${stats.played}</b> · Best: <b>${stats.best}</b> · Avg: <b>${stats.average}</b>`;
+    `🔥 Current streak: <b>${stats.streak}</b> · Played: <b>${stats.played}</b> · Best: <b>${stats.best}</b> · Avg: <b>${stats.average}</b>`;
   hide(els.startScreen);
   setShareLabel();
   show(els.endScreen);
@@ -1045,12 +1046,16 @@ function refreshPlayerUI() {
   updateDailyButton();
   // Personalized greeting + streak
   const stats = computeStreak();
+  const summary = stats.played
+    ? stats.played + (stats.played === 1 ? ' daily game' : ' daily games') + ' since ' + shortDate(stats.first)
+    : 'No daily games saved here';
+  $('history-summary').textContent = (name || 'No player selected') + ' · ' + summary;
   if (!name) els.startStreak.textContent = '';
   if (name && stats.played > 0) {
-    els.startStreak.innerHTML = `Welcome back, <b></b>! 🔥 Streak: <b>${stats.streak}</b> · Best: <b>${stats.best}</b>`;
+    els.startStreak.innerHTML = `Welcome back, <b></b>!<br>${summary}<br>🔥 Current streak: <b>${stats.streak}</b> · Best: <b>${stats.best}</b>`;
     els.startStreak.querySelector('b').textContent = name;
   } else if (name) {
-    els.startStreak.innerHTML = `Good luck, <b></b>! First game — make it count 🌍`;
+    els.startStreak.innerHTML = `Welcome, <b></b>! No daily games saved here yet.`;
     els.startStreak.querySelector('b').textContent = name;
   }
   // Challenge banner: a head-to-head link waiting, else today's leaderboard challenge.
@@ -1082,7 +1087,7 @@ function openNameModal(isSwitch, share = null) {
   players.forEach((p) => {
     const chip = document.createElement('button');
     chip.className = 'name-chip';
-    chip.textContent = p.name;
+    chip.textContent = p.name + ' · ' + Object.keys(p.results || {}).length + ' scores';
     chip.addEventListener('click', () => saveName(p.name));
     els.nameKnown.appendChild(chip);
   });
@@ -1448,8 +1453,8 @@ async function runSync(kind) {
   const r = await syncNow();
   if (r.ok) {
     els.acctStatus.textContent = fmtSyncTime();
-    if (kind === 'manual') toast('Synced across your devices ☁️');
     refreshPlayerUI();
+    if (kind === 'manual') toast('Synced · ' + $('history-summary').textContent, 5000);
   } else if (kind === 'manual') {
     toast(r.error, 3500);
   }
@@ -1663,7 +1668,7 @@ async function boot() {
 
   const stats = computeStreak();
   if (stats.played > 0) {
-    els.startStreak.innerHTML = `🔥 Streak: <b>${stats.streak}</b> · Games played: <b>${stats.played}</b> · Best score: <b>${stats.best}</b>`;
+    els.startStreak.innerHTML = `🔥 Current streak: <b>${stats.streak}</b> · Games played: <b>${stats.played}</b> · Best score: <b>${stats.best}</b>`;
   }
 
   // Settings UI
@@ -1750,6 +1755,29 @@ async function boot() {
   els.nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveName(els.nameInput.value); });
   $('guest-name').addEventListener('click', () => openNameModal(false));
   $('guest-later').addEventListener('click', () => hide($('guest-invite')));
+  $('save-games').onclick = () => {
+    try {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([backupGames()], { type: 'application/json' }));
+      link.download = 'mtap-games.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      $('games-status').textContent = 'Keep this file private. It includes your guesses.';
+    } catch (e) { $('games-status').textContent = e.message; }
+  };
+  $('load-games').onclick = () => $('games-file').click();
+  $('games-file').onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    e.target.value = '';
+    try {
+      if (file.size > 4000000) throw Error('Choose an MTap games file under 4 MB.');
+      const added = restoreGames(await file.text());
+      if (added) migrateHistoryToPlayer(getActivePlayer());
+      refreshPlayerUI();
+      $('games-status').textContent = added ? 'Added ' + added + ' daily games.' : 'All of these days are already saved.';
+    } catch (error) { $('games-status').textContent = error.message; }
+  };
   $('restore-score').onclick = () => {
     show(els.settingsModal);
     document.querySelector('.settings-account').scrollIntoView({ block: 'center' });

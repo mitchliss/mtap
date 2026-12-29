@@ -13,7 +13,7 @@
 // the link on return) is deleted the moment sign-in finishes.
 
 import { FIREBASE_CONFIG } from './firebase-config.js';
-import { claimHistory, loadJSON, saveJSON } from './game.js';
+import { playerName, claimHistory, loadJSON, saveJSON } from './game.js';
 
 export const accountsEnabled = !!FIREBASE_CONFIG;
 
@@ -176,7 +176,7 @@ export function mergeRemoteIntoLocal(remote) {
   }
   saveJSON('social.crew', crew);
 
-  const remoteOwner = (remote.historyOwner || remote.active || '').toLowerCase();
+  const remoteOwner = (playerName(remote.historyOwner) || playerName(remote.active)).toLowerCase();
   const localOwner = claimHistory();
   if (!localOwner && remoteOwner) saveJSON('historyOwner', remoteOwner);
   if (!loadJSON('social.active', null) && remote.active) saveJSON('social.active', remote.active);
@@ -185,7 +185,7 @@ export function mergeRemoteIntoLocal(remote) {
   for (const [id, rec] of Object.entries(remote.history || {})) {
     const parts = /^(?:(.*)\|)?(\d+)$/.exec(id);
     if (!parts || !Array.isArray(rec?.rounds)) continue;
-    const owner = parts[1] || remoteOwner || primary;
+    const owner = parts[1] ? parts[1].trim().toLowerCase() : remoteOwner || primary;
     const dest = owner === primary ? parts[2] : owner + '|' + parts[2];
     // A higher replay must not replace a finished daily.
     if (!history[dest] || (rec.gen || 1) > (history[dest].gen || 1)) history[dest] = rec;
