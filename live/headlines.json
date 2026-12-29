@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-27T10:10:00Z",
+  "updated": "2026-12-29T10:06:00Z",
   "pins": [
+    {
+      "id": "hormuz-mines-2026-12-28",
+      "lat": 26.6,
+      "lng": 56.3,
+      "place": "Strait of Hormuz",
+      "title": "IRGC reports three tankers hit mines in Hormuz; US says it destroyed Iranian sea drone",
+      "summary": "Iran's Revolutionary Guard said three oil tankers on unauthorised routes hit naval mines. US Central Command said it destroyed an Iranian sea drone suspected of laying mines. Tanker claim unverified.",
+      "kind": "military",
+      "time": "2026-12-28T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/28/iran-war-live-tehran-to-boost-defence-spending-claims-to-down-us-drone"
+    },
+    {
+      "id": "havana-us-strike-2026-12-28",
+      "lat": 23.14,
+      "lng": -82.35,
+      "place": "Port of Havana, Cuba",
+      "title": "US launches strike on drone facility at Havana port; Cuba cuts diplomatic ties",
+      "summary": "Trump said US forces destroyed a military facility and naval shipyard in Havana port. Cuba's president said the site was attacked and Havana announced it was severing diplomatic ties with Washington.",
+      "kind": "military",
+      "time": "2026-12-28T07:00:00Z",
+      "source": "https://www.aljazeera.com/news/2026/12/28/us-launches-strike-on-cuba-what-we-know"
+    },
     {
       "id": "beirut-hezbollah-2026-12-27",
       "lat": 33.83,
@@ -13,26 +35,26 @@
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/27/iran-war-live-israel-claims-killing-hezbollah-official-iraq-on-high-alert"
     },
     {
-      "id": "ras-isa-strike-2026-12-26",
-      "lat": 14.84,
-      "lng": 42.99,
-      "place": "Ras Isa port, Yemen",
-      "title": "Air strike reported to hit a vessel at Houthi-run Ras Isa port",
-      "summary": "Al Jazeera live coverage reported an air strike on a vessel at the Houthi-run Ras Isa port on Yemen's Red Sea coast. Who carried out the strike was not established in the report headline.",
-      "kind": "military",
-      "time": "2026-12-26T00:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/26/iran-war-live-air-strike-hits-vessel-at-yemens-houthi-run-ras-isa-port"
+      "id": "nz-west-melton-fire-2026-12-26",
+      "lat": -43.51,
+      "lng": 172.37,
+      "place": "West Melton, near Christchurch, New Zealand",
+      "title": "New Zealand wildfire destroys homes near Christchurch and forces evacuations",
+      "summary": "Al Jazeera reported a wildfire at West Melton destroyed at least 16 homes and forced hundreds of residents to evacuate. Officials expect crews on site for at least two weeks.",
+      "kind": "disaster",
+      "time": "2026-12-26T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/2026/12/26/new-zealand-wildfire-destroys-16-homes-forces-hundreds-to-evacuate"
     },
     {
-      "id": "hormuz-mines-dispute-2026-12-25",
-      "lat": 26.6,
-      "lng": 56.3,
-      "place": "Strait of Hormuz",
-      "title": "US says Iran is lying about tankers hitting mines in Hormuz; Iranian claims unconfirmed",
-      "summary": "Iranian state media and the IRGC claimed more tankers caught fire after hitting mines in Hormuz. The US Treasury Secretary called the claim a lie; the mine reports are not independently verified.",
-      "kind": "military",
-      "time": "2026-12-25T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/25/iran-war-live-us-says-iran-lying-about-tankers-hitting-mines-in-hormuz"
+      "id": "ecuador-floods-2026-12-26",
+      "lat": 0.97,
+      "lng": -79.65,
+      "place": "Esmeraldas province, Ecuador",
+      "title": "El Nino-linked floods and landslides hit Ecuador's Esmeraldas province",
+      "summary": "Al Jazeera reported heavy rain caused deadly flooding and landslides in Esmeraldas province, part of wider El Nino-linked flooding across South America.",
+      "kind": "disaster",
+      "time": "2026-12-26T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/2026/12/26/17-dead-in-ecuador-after-el-nino-linked-floods-and-landslides"
     }
   ]
 }
