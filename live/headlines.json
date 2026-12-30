@@ -1,6 +1,17 @@
 {
-  "updated": "2026-12-29T10:06:00Z",
+  "updated": "2026-12-30T10:10:00Z",
   "pins": [
+    {
+      "id": "hormuz-tanker-mine-2026-12-29",
+      "lat": 26.55,
+      "lng": 56.5,
+      "place": "Eastern Strait of Hormuz",
+      "title": "Tanker reported to hit naval mine and catch fire in eastern Strait of Hormuz",
+      "summary": "Iranian state media, as relayed by Al Jazeera and Dawn, reported an oil tanker struck a mine and caught fire in the eastern Strait of Hormuz. Al Jazeera's live blog said ships were hit; details unconfirmed.",
+      "kind": "military",
+      "time": "2026-12-29T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/29/iran-war-live-araghchi-calls-us-a-threat-to-peace-ships-hit-in-hormuz"
+    },
     {
       "id": "hormuz-mines-2026-12-28",
       "lat": 26.6,
@@ -22,39 +33,6 @@
       "kind": "military",
       "time": "2026-12-28T07:00:00Z",
       "source": "https://www.aljazeera.com/news/2026/12/28/us-launches-strike-on-cuba-what-we-know"
-    },
-    {
-      "id": "beirut-hezbollah-2026-12-27",
-      "lat": 33.83,
-      "lng": 35.5,
-      "place": "South of Beirut, Lebanon",
-      "title": "Israel strike south of Beirut reported to kill Hezbollah chief of staff",
-      "summary": "Al Jazeera reported that Hezbollah confirmed its chief of staff was killed in an Israeli strike south of Beirut. Exact strike location is not given in the headline.",
-      "kind": "military",
-      "time": "2026-12-27T00:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/27/iran-war-live-israel-claims-killing-hezbollah-official-iraq-on-high-alert"
-    },
-    {
-      "id": "nz-west-melton-fire-2026-12-26",
-      "lat": -43.51,
-      "lng": 172.37,
-      "place": "West Melton, near Christchurch, New Zealand",
-      "title": "New Zealand wildfire destroys homes near Christchurch and forces evacuations",
-      "summary": "Al Jazeera reported a wildfire at West Melton destroyed at least 16 homes and forced hundreds of residents to evacuate. Officials expect crews on site for at least two weeks.",
-      "kind": "disaster",
-      "time": "2026-12-26T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/2026/12/26/new-zealand-wildfire-destroys-16-homes-forces-hundreds-to-evacuate"
-    },
-    {
-      "id": "ecuador-floods-2026-12-26",
-      "lat": 0.97,
-      "lng": -79.65,
-      "place": "Esmeraldas province, Ecuador",
-      "title": "El Nino-linked floods and landslides hit Ecuador's Esmeraldas province",
-      "summary": "Al Jazeera reported heavy rain caused deadly flooding and landslides in Esmeraldas province, part of wider El Nino-linked flooding across South America.",
-      "kind": "disaster",
-      "time": "2026-12-26T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/2026/12/26/17-dead-in-ecuador-after-el-nino-linked-floods-and-landslides"
     }
   ]
 }
