@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-30T10:10:00Z",
+  "updated": "2026-12-31T10:15:00Z",
   "pins": [
+    {
+      "id": "hormuz-tankers-fire-2026-12-31",
+      "lat": 26.58,
+      "lng": 56.4,
+      "place": "Strait of Hormuz",
+      "title": "More tankers reported on fire after hitting mines in Strait of Hormuz",
+      "summary": "Al Jazeera's live blog reported more tankers caught fire after hitting mines in the strait. Iran's army claimed seven tankers were ablaze after 11:30pm on 30 Dec; details unconfirmed.",
+      "kind": "military",
+      "time": "2026-12-30T23:30:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/31/iran-war-live-more-tankers-catch-fire-after-hitting-strait-of-hormuz-mines"
+    },
+    {
+      "id": "jazan-houthi-2026-12-30",
+      "lat": 16.89,
+      "lng": 42.55,
+      "place": "Jazan, Saudi Arabia",
+      "title": "Houthis reported to bomb Jazan in southwestern Saudi Arabia",
+      "summary": "Al Jazeera's live blog on 30 Dec reported Houthi bombing of Jazan, near the Yemen border, as fighting continued in Yemen. Details unconfirmed.",
+      "kind": "conflict",
+      "time": "2026-12-30T12:00:00Z",
+      "source": "https://www.aljazeera.com/news/liveblog/2026/12/30/iran-war-live-trump-says-tehran-desperate-for-deal-yemen-fighting-rages"
+    },
     {
       "id": "hormuz-tanker-mine-2026-12-29",
       "lat": 26.55,
@@ -22,17 +44,6 @@
       "kind": "military",
       "time": "2026-12-28T12:00:00Z",
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/28/iran-war-live-tehran-to-boost-defence-spending-claims-to-down-us-drone"
-    },
-    {
-      "id": "havana-us-strike-2026-12-28",
-      "lat": 23.14,
-      "lng": -82.35,
-      "place": "Port of Havana, Cuba",
-      "title": "US launches strike on drone facility at Havana port; Cuba cuts diplomatic ties",
-      "summary": "Trump said US forces destroyed a military facility and naval shipyard in Havana port. Cuba's president said the site was attacked and Havana announced it was severing diplomatic ties with Washington.",
-      "kind": "military",
-      "time": "2026-12-28T07:00:00Z",
-      "source": "https://www.aljazeera.com/news/2026/12/28/us-launches-strike-on-cuba-what-we-know"
     }
   ]
 }
