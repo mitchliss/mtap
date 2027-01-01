@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T10:15:00Z",
+  "updated": "2027-01-01T10:10:00Z",
   "pins": [
     {
       "id": "hormuz-tankers-fire-2026-12-31",
@@ -33,17 +33,6 @@
       "kind": "military",
       "time": "2026-12-29T12:00:00Z",
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/29/iran-war-live-araghchi-calls-us-a-threat-to-peace-ships-hit-in-hormuz"
-    },
-    {
-      "id": "hormuz-mines-2026-12-28",
-      "lat": 26.6,
-      "lng": 56.3,
-      "place": "Strait of Hormuz",
-      "title": "IRGC reports three tankers hit mines in Hormuz; US says it destroyed Iranian sea drone",
-      "summary": "Iran's Revolutionary Guard said three oil tankers on unauthorised routes hit naval mines. US Central Command said it destroyed an Iranian sea drone suspected of laying mines. Tanker claim unverified.",
-      "kind": "military",
-      "time": "2026-12-28T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/28/iran-war-live-tehran-to-boost-defence-spending-claims-to-down-us-drone"
     }
   ]
 }
