@@ -1,6 +1,50 @@
 {
-  "updated": "2027-01-01T10:10:00Z",
+  "updated": "2027-01-02T10:15:00Z",
   "pins": [
+    {
+      "id": "us-israel-iran-strikes-2027-01-02",
+      "lat": 35.69,
+      "lng": 51.39,
+      "place": "Tehran, Iran",
+      "title": "US and Israel reported to launch fresh strikes on Iran",
+      "summary": "Al Jazeera and PBS reported a new wave of US-Israeli air strikes on Iran early on 2 Jan, including on senior leadership and weapons sites. Details unconfirmed.",
+      "kind": "military",
+      "time": "2027-01-02T06:00:00Z",
+      "source": "https://www.aljazeera.com/news/2027/1/2/us-and-israel-attack-iran-again-what-we-know-so-far"
+    },
+    {
+      "id": "alkharj-missiles-2027-01-02",
+      "lat": 24.15,
+      "lng": 47.31,
+      "place": "Al Kharj, Saudi Arabia",
+      "title": "Saudi Arabia says it intercepted five ballistic missiles fired from Iran",
+      "summary": "Saudi Arabia's defence ministry said it destroyed five ballistic missiles launched from Iran toward Al Kharj. Iran's IRGC claimed it targeted US bases in four Gulf states.",
+      "kind": "military",
+      "time": "2027-01-02T06:00:00Z",
+      "source": "https://www.aljazeera.com/news/2027/1/2/alerts-issued-as-iran-attacks-gulf-nations-in-response-to-us-israel-strikes"
+    },
+    {
+      "id": "qatar-intercepts-2027-01-02",
+      "lat": 25.29,
+      "lng": 51.53,
+      "place": "Qatar",
+      "title": "Qatar says it intercepted hostile air attacks as Iran retaliates",
+      "summary": "Qatar's military said it intercepted hostile air attacks early on 2 Jan. Kuwait sounded sirens and Jordan reported downing seven missiles, per Gulf News and Stripes.",
+      "kind": "military",
+      "time": "2027-01-02T06:00:00Z",
+      "source": "https://gulfnews.com/world/gulf/iran-attacks-gulf-states-and-israel-as-jordan-shoots-down-seven-missiles-1.500802968"
+    },
+    {
+      "id": "jerusalem-debris-2027-01-02",
+      "lat": 31.77,
+      "lng": 35.21,
+      "place": "Jerusalem",
+      "title": "Iranian missile barrages at Israel reported; debris from interception hits Jerusalem",
+      "summary": "Haaretz reported successive Iranian missile barrages at Israel overnight into 2 Jan. Two people were reported injured in Jerusalem by interception debris.",
+      "kind": "military",
+      "time": "2027-01-02T06:00:00Z",
+      "source": "https://www.haaretz.com/israel-news/israel-security/2027-01-02/ty-article/iran-retaliates-as-u-s-israeli-strikes-targeting-its-leadership-reignite-war/000001a2-d520-d295-a7ef-dfe960d40000"
+    },
     {
       "id": "hormuz-tankers-fire-2026-12-31",
       "lat": 26.58,
@@ -22,17 +66,6 @@
       "kind": "conflict",
       "time": "2026-12-30T12:00:00Z",
       "source": "https://www.aljazeera.com/news/liveblog/2026/12/30/iran-war-live-trump-says-tehran-desperate-for-deal-yemen-fighting-rages"
-    },
-    {
-      "id": "hormuz-tanker-mine-2026-12-29",
-      "lat": 26.55,
-      "lng": 56.5,
-      "place": "Eastern Strait of Hormuz",
-      "title": "Tanker reported to hit naval mine and catch fire in eastern Strait of Hormuz",
-      "summary": "Iranian state media, as relayed by Al Jazeera and Dawn, reported an oil tanker struck a mine and caught fire in the eastern Strait of Hormuz. Al Jazeera's live blog said ships were hit; details unconfirmed.",
-      "kind": "military",
-      "time": "2026-12-29T12:00:00Z",
-      "source": "https://www.aljazeera.com/news/liveblog/2026/12/29/iran-war-live-araghchi-calls-us-a-threat-to-peace-ships-hit-in-hormuz"
     }
   ]
 }
